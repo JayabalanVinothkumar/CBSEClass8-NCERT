@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths You Can See</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a warm, patient maths tutor for a 13-year-old; short sentences, Indian daily life.
+   IDEA: a toy-box world on a table: every chapter is a little 3D model she can turn and play with.
+   PICTURE: the live 3D scene itself, big, at the top; sliders change the real-life story and the maths.
+   COLOUR and TYPE: sky blue band, sunny yellow, tangerine accent; Baloo 2 titles, Nunito body.
+   LAYOUT: modest band with "ask any problem", chapter chips, scene left + story/steps/quiz right; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1726);--ink:light-dark(#14213d,#eef3fb);--mute:light-dark(#53627c,#a9b7cc);--sky:light-dark(#1d6fe0,#1a4f9c);--sun:#ffd23f;--tang:#ff7a1a;--card:light-dark(#f2f7fe,#15233a);--line:light-dark(#d7e2f1,#2a3b58);--st1:light-dark(#d9ecff,#17304f);--st2:light-dark(#f8fbff,#0f1b2e);--ground:light-dark(#e1ebf7,#1f3555);--quiz:light-dark(#fff4cc,#33290e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tang);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sky);color:#fff;padding:18px max(4vw,16px) 20px}
+.top .row{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(32px,4.4vw,46px);font-weight:800}
+.top h1 span{color:var(--sun)}
+.top p{margin:4px 0 0;opacity:.92;max-width:52ch}
+#askF{display:flex;gap:8px;flex:1 1 380px;max-width:560px}
+#askF[hidden]{display:none}
+#askF input{flex:1;height:48px;border-radius:14px;border:0;padding:0 14px;font-size:16px;background:#fff;color:#14213d}
+.btn{height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:800;background:var(--tang);color:#fff}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.6;cursor:wait}
+#askF .btn{height:48px}
+</style>
+<header class="top"><div class="row">
+  <div><h1>Maths You <span>Can See</span></h1>
+  <p>Class 8 · CBSE / NCERT. Pick a chapter, turn the 3D model with your finger, move the sliders and watch the maths happen in real life.</p></div>
+  <form id="askF" hidden><input id="askI" placeholder="Stuck? Type any problem, e.g. 3x + 7 = 22" aria-label="Type any maths problem"><button class="btn" id="askB">Show me</button></form>
+</div></header>
+
+<style>
+.chips{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;padding:16px max(4vw,16px) 4px}
+.chip{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:6px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip[aria-current=true]{background:var(--sun);border-color:var(--sun);color:#14213d}
+@media(max-width:700px){.chips{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity}.chip{flex:none}}
+</style>
+<nav class="chips" id="chips" aria-label="Chapters"></nav>
+
+<style>
+.wrap{max-width:1320px;margin:0 auto;padding:14px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:920px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stagebox{position:sticky;top:12px}
+@media(max-width:920px){.stagebox{position:static}}
+.fig{position:relative;height:clamp(340px,64vh,660px);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,var(--st1),var(--st2));border:1px solid var(--line)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.fig canvas:active{cursor:grabbing}
+.vb{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;right:10px}
+.vb button{height:36px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);font-weight:700;font-size:14px;padding:0 10px}
+.vb button[aria-pressed=true]{background:var(--sun);color:#14213d;border-color:var(--sun)}
+.hint{font-size:13px;color:var(--mute);margin:8px 4px 0}
+#nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+</style>
+<main class="wrap">
+<section class="stagebox" aria-label="3D model">
+  <div class="fig" id="view"><div id="nogl">Loading the 3D world…</div>
+    <div class="vb" id="vb">
+      <button data-v="3d" aria-pressed="true">3D</button><button data-v="front">Front</button><button data-v="side">Side</button><button data-v="top">Top</button>
+      <button id="spinB" aria-pressed="true">Spin</button><button data-z="0.8" aria-label="Zoom in">+</button><button data-z="1.25" aria-label="Zoom out">−</button>
+    </div>
+  </div>
+  <p class="hint">Drag to turn the model · scroll or pinch to zoom · Front, Side and Top show the three flat views.</p>
+</section>
+
+<style>
+.panel{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px}
+.tag{display:inline-block;font-size:13px;font-weight:800;color:#14213d;background:var(--sun);border-radius:999px;padding:3px 11px;margin-bottom:8px}
+.panel h2{font-size:clamp(30px,3.2vw,38px);margin-bottom:8px}
+.story{margin:0;font-size:17px}
+.ctl{margin-top:14px}
+.ctl .lb{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15px}
+.ctl output{font-weight:800;color:var(--tang);white-space:nowrap}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--tang)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:4px 12px;font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--tang);color:#fff;border-color:var(--tang)}
+.panel h3{font-size:24px;margin-bottom:6px}
+ol.steps{margin:0;padding-left:1.4em;display:grid;gap:8px}
+ol.steps li{padding-left:4px}
+ol.steps li::marker{font-weight:800;color:var(--tang)}
+.quiz{background:var(--quiz);border-color:transparent}
+.qrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.qrow input{flex:1 1 140px;height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font-size:16px;background:var(--bg)}
+#fb{min-height:1.5em;margin:10px 0 0;font-weight:800}
+.ai{border:2px solid var(--tang)}
+.ai .q{font-weight:800;margin:0 0 6px}
+.ai .ans{margin:10px 0 0;font-weight:800;font-size:18px}
+.small{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+<aside class="panel" aria-live="polite">
+  <div class="card ai" id="ai" hidden>
+    <span class="tag">Your problem</span>
+    <p class="q" id="aiQ"></p><p id="aiStatus" class="small"></p>
+    <p id="aiPic"></p><ol class="steps" id="aiSteps"></ol><p class="ans" id="aiAns"></p>
+    <div class="qrow"><button class="btn alt" id="aiX">Close</button></div>
+    <p class="small">Explained by Claude. If something looks wrong, ask your teacher.</p>
+  </div>
+  <div class="card"><span class="tag" id="where"></span><h2 id="tt"></h2><p class="story" id="story"></p><div id="ctls"></div></div>
+  <div class="card"><h3>What is happening</h3><ol class="steps" id="steps"></ol></div>
+  <div class="card quiz"><h3>Your turn</h3><p id="qq" style="margin:0"></p>
+    <div class="qrow"><input id="qa" inputmode="decimal" placeholder="Your answer" aria-label="Your answer"><button class="btn" id="qc">Check</button></div>
+    <div class="qrow"><button class="btn alt" id="qs">Show it in 3D</button><button class="btn alt" id="qn">New question</button></div>
+    <p id="fb"></p></div>
+  <p class="small">Trigonometry is taught in Class 10. It is included here as a bonus peek.</p>
+</aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const C={b:'#2d7ff9',y:'#ffd23f',o:'#ff7a1a',p:'#ff5d8f',t:'#1fb5a8',g:'#2bb673',r:'#e63946',d:'#22324d',w:'#ffffff',wd:'#b07a46',gy:'#c7d2e0',br:'#c0603f',road:'#4a5568'};
+const RING=[C.b,C.y,C.o,C.p,C.t,C.g];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=n=>(+n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const rs=n=>'₹'+fmt(n);
+const r2=n=>Math.round(n*100)/100;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const neg=a=>a<0?'−'+(-a):''+a;
+const SUP=n=>String(n).replace(/[-0-9]/g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
+
+if(typeof THREE==='undefined'){$('nogl').textContent='The 3D engine could not load. Check the internet connection and reload.';}
+const T=window.THREE;
+let renderer,scene,cam,G,PAR;
+const cached=new Set(),mats={};
+const mat=c=>{if(!mats[c]){mats[c]=new T.MeshStandardMaterial({color:c,roughness:.55,metalness:.05});cached.add(mats[c])}return mats[c]};
+function add(geo,c,x=0,y=0,z=0){const m=new T.Mesh(geo,c&&c.isMaterial?c:mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;PAR.add(m);return m}
+const box=(w,h,d,c,x=0,y=0,z=0)=>add(new T.BoxGeometry(w,h,d),c,x,y+h/2,z);
+const cyl=(r,h,c,x=0,y=0,z=0,r2v=r,seg=32)=>add(new T.CylinderGeometry(r,r2v,h,seg),c,x,y+h/2,z);
+const ball=(r,c,x=0,y=0,z=0)=>add(new T.SphereGeometry(r,20,14),c,x,y,z);
+const glass=(c,o)=>new T.MeshStandardMaterial({color:c,transparent:true,opacity:o,roughness:.2,depthWrite:false});
+function rod(a,b,r,c){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),L=d.length();if(L<1e-4)return;const m=add(new T.CylinderGeometry(r,r,L,10),c);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return m}
+function line(pts,c){const g=new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p)));const l=new T.Line(g,new T.LineBasicMaterial({color:c}));PAR.add(l);return l}
+function slab(pts,h,c,y=0){const s=new T.Shape();pts.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));const g=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});g.rotateX(-Math.PI/2);return add(g,c,0,y,0)}
+function label(t,x,y,z,s=.42,bg='#ffffff',fg='#14213d'){const cv=document.createElement('canvas'),k=cv.getContext('2d'),F='800 56px Nunito, sans-serif';k.font=F;const w=Math.ceil(k.measureText(t).width)+48;cv.width=w;cv.height=84;k.font=F;k.fillStyle=bg;if(k.roundRect){k.beginPath();k.roundRect(0,0,w,84,40);k.fill()}else k.fillRect(0,0,w,84);k.fillStyle=fg;k.textAlign='center';k.textBaseline='middle';k.fillText(t,w/2,45);const tx=new T.CanvasTexture(cv);const m=new T.Sprite(new T.SpriteMaterial({map:tx,depthTest:false,transparent:true}));m.renderOrder=10;m.scale.set(s*w/84,s,1);m.position.set(x,y,z);PAR.add(m);return m}
+function ground(R=9){const c=getComputedStyle(document.documentElement).getPropertyValue('--ground').trim()||'#e1ebf7';const g=new T.Mesh(new T.CylinderGeometry(R,R,.1,64),new T.MeshStandardMaterial({color:c,roughness:1}));g.position.y=-.06;g.receiveShadow=true;PAR.add(g)}
+
+/* ---------------- topics ---------------- */
+function quadGeom(p){const{AB,BC,CD,DA,AC}=p;const xb=(AB*AB-BC*BC+AC*AC)/(2*AC),yb=AB*AB-xb*xb,xd=(DA*DA-CD*CD+AC*AC)/(2*AC),yd=DA*DA-xd*xd;if(yb<=.01||yd<=.01)return null;return{A:[0,0],B:[xb,-Math.sqrt(yb)],C:[AC,0],D:[xd,Math.sqrt(yd)]}}
+const QUADS={Square:[[-2,2],[2,2],[2,-2],[-2,-2]],Rectangle:[[-3,1.7],[3,1.7],[3,-1.7],[-3,-1.7]],Rhombus:[[0,2.6],[1.8,0],[0,-2.6],[-1.8,0]],Parallelogram:[[-3,1.5],[1.5,1.5],[3,-1.5],[-1.5,-1.5]],Trapezium:[[-3,1.5],[3,1.5],[1.4,-1.5],[-1.4,-1.5]],Kite:[[0,2.8],[1.6,-.4],[0,-1.8],[-1.6,-.4]]};
+const QINFO={Square:['All 4 sides are equal and all 4 angles are 90°.','The diagonals are equal and cross at 90°.','Seen on a chessboard or a carrom board.'],Rectangle:['Opposite sides are equal and all angles are 90°.','The two diagonals are equal.','Seen as a cricket pitch, a door or a phone screen.'],Rhombus:['All 4 sides are equal, but the angles need not be 90°.','The diagonals cross at 90° and cut each other in half.','Seen as the diamond on playing cards.'],Parallelogram:['Opposite sides are equal and parallel.','Opposite angles are equal; the diagonals cut each other in half.','Seen in the side of a slanted bookshelf or a folding gate.'],Trapezium:['Only one pair of sides is parallel.','The angles next to each slanted side add up to 180°.','Seen in a bucket from the side or a school bag.'],Kite:['Two pairs of equal sides that sit next to each other.','The diagonals cross at 90°.','Seen in the sky at Makar Sankranti and Uttarayan!']};
+const SOLIDS={Cube:{F:6,V:8,E:12,o:'a dice or an ice cube',g:()=>new T.BoxGeometry(3,3,3)},Cuboid:{F:6,V:8,E:12,o:'a brick or a matchbox',g:()=>new T.BoxGeometry(4.2,2,2.6)},'Triangular prism':{F:5,V:6,E:9,o:'a tent or a glass prism',g:()=>new T.CylinderGeometry(1.9,1.9,3.4,3)},'Square pyramid':{F:5,V:5,E:8,o:'the Great Pyramid of Giza',g:()=>{const g=new T.ConeGeometry(2.3,3,4);g.rotateY(Math.PI/4);return g}},Cylinder:{c:1,o:'a gas cylinder or a water pipe',t:'2 flat circles + 1 curved surface, 2 curved edges, 0 corners',g:()=>new T.CylinderGeometry(1.5,1.5,3,48)},Cone:{c:1,o:'an ice-cream cone or a birthday cap',t:'1 flat circle + 1 curved surface, 1 curved edge, 1 corner (the tip)',g:()=>new T.ConeGeometry(1.6,3.2,48)},Sphere:{c:1,o:'a cricket ball or the Earth',t:'1 curved surface, no edges, no corners',g:()=>new T.SphereGeometry(1.8,40,24)}};
+
+const TOPICS=[
+{id:'rational',name:'Rational numbers',where:'The number-line road',fit:7.5,ty:.5,
+ params:[{k:'n',l:'Top number (numerator)',min:-12,max:12,v:3},{k:'d',l:'Bottom number (denominator)',min:1,max:10,v:4}],
+ build(p){const v=p.n/p.d,L=Math.max(2,Math.ceil(Math.abs(v))+1),s=6/L;ground(9);
+  box(2*L*s+1.4,.12,2.3,C.road,0,0,0);for(let x=-L*s;x<L*s-.3;x+=.9)box(.45,.02,.07,C.w,x+.3,.12,0);
+  for(let i=-L;i<=L;i++){box(.1,.5,.1,C.w,i*s,.12,1.3);label(neg(i),i*s,.95,1.3,.42)}
+  if(p.d*2*L<=120)for(let k=-L*p.d;k<=L*p.d;k++)if(k%p.d)box(.03,.03,.3,'#cbd5e0',k/p.d*s,.12,.95);
+  const sg=Math.sign(p.n);for(let j=0;j<Math.abs(p.n);j++)box(s/p.d*.9,.3,.55,j%2?C.o:C.y,sg*(j+.5)/p.d*s,.12,.45);
+  const x=v*s;box(1.05,.36,.6,C.p,x,.2,-.5);box(.55,.28,.52,'#ffe3ec',x-.12,.56,-.5);for(const a of[-.33,.33])for(const b of[-.3,.3])ball(.14,C.d,x+a,.22,-.5+b);
+  label(p.d===1?neg(p.n):`${neg(p.n)}/${p.d}`,x,1.45,-.5,.55,C.p,'#fff');
+  box(.8,.6,.7,C.y,0,0,-1.9);add(new T.ConeGeometry(.68,.5,4),C.o,0,.85,-1.9).rotation.y=Math.PI/4;label('0 = home',0,1.6,-1.9,.36)},
+ text(p){const{n,d}=p,v=n/d,g=gcd(Math.abs(n),d),fr=(a,b)=>b===1?neg(a):`${neg(a)}/${b}`,dir=n<0?'left':'right';
+  return{story:`Think of the number line as a long road. 0 is your home. Walking right means +, walking left means −. The number <b>${fr(n,d)}</b> says: cut every 1 km into <b>${d}</b> equal pieces and walk <b>${Math.abs(n)}</b> of them to the ${dir}.`,
+  steps:[`One small piece is 1/${d} of a km.`,n?`${Math.abs(n)} pieces to the ${dir}, so the pink car stops at <b>${fr(n,d)}</b>.`:`0 pieces: you stay at home, 0.`,`As a decimal: ${fr(n,d)} = ${neg(+v.toFixed(3))}`,
+  g>1?`Simplest form: divide top and bottom by ${g} to get ${fr(n/g,d/g)}.`:`It is already in its simplest form.`,
+  Number.isInteger(v)?`This one is a whole number on the road.`:`It sits between ${neg(Math.floor(v))} and ${neg(Math.ceil(v))}. Between any two numbers there are always more fractions!`,
+  `Its opposite is ${fr(-n,d)}. Walk out and back again: ${fr(n,d)} + (${fr(-n,d)}) = 0.`,`Real life: a cold Shimla morning can be −3/2 °C, exactly halfway between −1 and −2.`]}},
+ quiz(){let n=ri(-9,9)||5,d=ri(2,8);return{q:`Where does the car stop for ${neg(n)}/${d}? Write it as a decimal (2 places).`,a:n/d,p:{n,d}}}},
+
+{id:'linear',name:'Linear equations',where:'Sabzi-market balance',fit:6,ty:2,
+ params:[{k:'a',l:'Number of onion bags (all same weight)',min:1,max:5,v:3},{k:'b',l:'Extra 1 kg weights on the left',min:0,max:9,v:2},{k:'x',l:'Secret weight of one bag, x (kg)',min:1,max:9,v:4}],
+ build(p){const c=p.a*p.x+p.b;ground(7);
+  box(2.2,.2,1.2,C.wd,0,0,0);cyl(.12,3.1,C.wd,0,.2,0);box(7,.16,.22,C.wd,0,3.3,0);ball(.2,C.o,0,3.45,0);
+  for(const sx of[-3,3]){for(const[dx,dz]of[[-.95,0],[.95,0],[0,.95],[0,-.95]])line([[sx,3.3,0],[sx+dx,1.56,dz]],'#5a6b85');cyl(1.25,.12,C.gy,sx,1.44,0,1.05)}
+  for(let i=0;i<p.a;i++){const x=-3+(i-(p.a-1)/2)*.48;cyl(.2,.5,C.o,x,1.56,.5,.25);label('x',x,2.35,.5,.3,'#fff',C.o)}
+  const pile=(cx,cz,n,k)=>{for(let i=0;i<n;i++){const L=Math.floor(i/(k*k)),r=i%(k*k);box(.21,.21,.21,'#6b7a90',cx+(r%k-(k-1)/2)*.25,1.56+L*.24,cz+(Math.floor(r/k)-(k-1)/2)*.25)}};
+  pile(-3,-.4,p.b,3);pile(3,0,c,5);
+  label(`${p.a}x + ${p.b} kg`,-3,4.3,0,.48);label(`${c} kg`,3,4.3,0,.48);label('=',0,4.3,0,.6,C.y)},
+ text(p){const c=p.a*p.x+p.b;return{story:`At the sabzi market the shopkeeper's tarazu (balance) is perfectly level. Left pan: <b>${p.a}</b> closed bags of onions, each weighing the same secret amount <b>x</b> kg, plus <b>${p.b}</b> one-kg weights. Right pan: <b>${c}</b> one-kg weights. Level means both sides weigh the same.`,
+  steps:[`Write what you see: <b>${p.a}x + ${p.b} = ${c}</b>`,p.b?`Take ${p.b} kg off <i>both</i> pans. It stays level: ${p.a}x = ${c} − ${p.b} = ${c-p.b}`:`There are no extra weights, so ${p.a}x = ${c}`,p.a>1?`${p.a} bags share ${c-p.b} kg equally: x = ${c-p.b} ÷ ${p.a}`:`One bag alone weighs ${c-p.b} kg.`,`So <b>x = ${p.x} kg</b>`,`Check: ${p.a} × ${p.x} + ${p.b} = ${c}. Balanced!`,`Golden rule: whatever you do to one side, do the same to the other side.`]}},
+ quiz(){const a=ri(2,5),x=ri(1,9),b=ri(1,9);return{q:`Solve: ${a}x + ${b} = ${a*x+b}. What is x?`,a:x,p:{a,b,x}}}},
+
+{id:'quads',name:'Understanding quadrilaterals',where:'Shapes around you',fit:5.2,ty:.4,
+ params:[{k:'type',l:'Shape',opts:Object.keys(QUADS),v:'Parallelogram'}],
+ build(p){const P=QUADS[p.type],L='ABCD';ground(7);slab([P[0],P[1],P[2]],.18,C.y);slab([P[0],P[2],P[3]],.18,C.b);
+  const cx=P.reduce((s,q)=>s+q[0],0)/4,cz=P.reduce((s,q)=>s+q[1],0)/4;
+  P.forEach((q,i)=>{const n=P[(i+1)%4],pr=P[(i+3)%4];rod([q[0],.2,q[1]],[n[0],.2,n[1]],.05,C.d);ball(.14,C.p,q[0],.22,q[1]);
+   const u=[pr[0]-q[0],pr[1]-q[1]],v=[n[0]-q[0],n[1]-q[1]],ang=Math.round(Math.acos((u[0]*v[0]+u[1]*v[1])/Math.hypot(...u)/Math.hypot(...v))*180/Math.PI);
+   const dx=cx-q[0],dz=cz-q[1],dl=Math.hypot(dx,dz);label(ang+'°',q[0]+dx/dl*.8,.55,q[1]+dz/dl*.8,.36);label(L[i],q[0]-dx/dl*.55,.5,q[1]-dz/dl*.55,.42,C.p,'#fff')});
+  line([[P[1][0],.25,P[1][1]],[P[3][0],.25,P[3][1]]],'#ffffff');label('A + B + C + D = 360°',0,2.1,0,.48,C.y)},
+ text(p){const P=QUADS[p.type],a=P.map((q,i)=>{const n=P[(i+1)%4],pr=P[(i+3)%4],u=[pr[0]-q[0],pr[1]-q[1]],v=[n[0]-q[0],n[1]-q[1]];return Math.round(Math.acos((u[0]*v[0]+u[1]*v[1])/Math.hypot(...u)/Math.hypot(...v))*180/Math.PI)});
+  return{story:`A quadrilateral is any closed shape with 4 straight sides. This one is a <b>${p.type.toLowerCase()}</b>. ${QINFO[p.type][2]}`,
+  steps:[QINFO[p.type][0],QINFO[p.type][1],`Its angles: A = ${a[0]}°, B = ${a[1]}°, C = ${a[2]}°, D = ${a[3]}°.`,`Add them: ${a.join(' + ')} = <b>${a.reduce((s,x)=>s+x,0)}°</b>`,`Why always 360°? The diagonal AC cuts it into a yellow and a blue triangle. Each triangle's angles add to 180°, and 180° + 180° = 360°.`,`Try every shape with the buttons: the total never changes!`]}},
+ quiz(){let a,b,c,d;do{a=ri(60,125);b=ri(55,125);c=ri(55,120);d=360-a-b-c}while(d<35||d>170);return{q:`A quadrilateral has angles ${a}°, ${b}° and ${c}°. What is the fourth angle (in degrees)?`,a:d}}},
+
+{id:'construct',name:'Construction of quadrilaterals',where:"Carpenter's photo frame",fit:6.5,ty:.2,
+ params:[{k:'AB',l:'Side AB (cm)',min:3,max:8,v:5},{k:'BC',l:'Side BC (cm)',min:3,max:8,v:4},{k:'CD',l:'Side CD (cm)',min:3,max:8,v:5},{k:'DA',l:'Side DA (cm)',min:3,max:8,v:4},{k:'AC',l:'Diagonal AC (cm)',min:3,max:10,v:6}],
+ build(p){const s=.7,g=quadGeom(p),W=(q)=>[(q[0]-p.AC/2)*s,q[1]*s];box(11,.04,10,'#fdfcf7',0,0,0);
+  const A=W([0,0]),Cc=W([p.AC,0]);rod([A[0],.1,A[1]],[Cc[0],.1,Cc[1]],.035,C.b);ball(.13,C.d,A[0],.12,A[1]);ball(.13,C.d,Cc[0],.12,Cc[1]);label('A',A[0]-.45,.5,A[1],.42,C.p,'#fff');label('C',Cc[0]+.45,.5,Cc[1],.42,C.p,'#fff');
+  const arc=(cx,cz,R,mid,col)=>{const pts=[];for(let a=mid-.4;a<=mid+.4;a+=.04)pts.push([cx+R*Math.cos(a),.06,cz+R*Math.sin(a)]);line(pts,col)};
+  if(!g){arc(A[0],A[1],p.AB*s,-1,C.p);arc(Cc[0],Cc[1],p.BC*s,Math.PI+1,C.t);label('These arcs do not meet. No frame!',0,2,0,.48,C.r,'#fff');return}
+  const B=W(g.B),D=W(g.D),ang=(o,q)=>Math.atan2(q[1]-o[1],q[0]-o[0]);
+  arc(A[0],A[1],p.AB*s,ang(A,B),C.p);arc(Cc[0],Cc[1],p.BC*s,ang(Cc,B),C.t);arc(A[0],A[1],p.DA*s,ang(A,D),C.p);arc(Cc[0],Cc[1],p.CD*s,ang(Cc,D),C.t);
+  const sides=[[A,B,p.AB],[B,Cc,p.BC],[Cc,D,p.CD],[D,A,p.DA]];for(const[u,v,l]of sides){rod([u[0],.14,u[1]],[v[0],.14,v[1]],.08,C.wd);label(l+' cm',(u[0]+v[0])/2,.6,(u[1]+v[1])/2,.34)}
+  for(const[q,n]of[[B,'B'],[D,'D']]){ball(.13,C.d,q[0],.16,q[1]);label(n,q[0],.6,q[1]+(n==='B'?-.45:.45),.42,C.p,'#fff')}
+  label(p.AC+' cm',(A[0]+Cc[0])/2,.45,.35,.32,C.b,'#fff')},
+ text(p){const g=quadGeom(p),per=p.AB+p.BC+p.CD+p.DA;return{story:`A carpenter is making a wooden photo frame ABCD. He knows the 4 sides and one diagonal AC. The diagonal splits the frame into 2 triangles, and a triangle with 3 known sides can only have one shape. That is why <b>5 measurements</b> are enough.`,
+  steps:g?[`Draw AC = ${p.AC} cm (the blue line).`,`Compass at A, radius ${p.AB} cm: draw an arc. Compass at C, radius ${p.BC} cm: draw an arc. They cross at <b>B</b>.`,`On the other side: an arc of ${p.DA} cm from A and ${p.CD} cm from C cross at <b>D</b>.`,`Join AB, BC, CD and DA with a ruler. The frame is ready!`,`Wood needed (perimeter) = ${p.AB} + ${p.BC} + ${p.CD} + ${p.DA} = <b>${per} cm</b>`]:
+  [`Draw AC = ${p.AC} cm.`,`The arcs from A and C never cross, so a corner cannot be found.`,`Triangle rule: any two sides together must be longer than the third side.`,`Check triangle ABC: ${p.AB} + ${p.BC} = ${p.AB+p.BC}, and ${p.AC} must be less than that. Check ACD: ${p.DA} + ${p.CD} = ${p.DA+p.CD}.`,`Make the diagonal shorter or the sides longer and try again.`]}},
+ quiz(){let p;do{p={AB:ri(3,8),BC:ri(3,8),CD:ri(3,8),DA:ri(3,8),AC:ri(4,9)}}while(!quadGeom(p));return{q:`A frame has AB = ${p.AB} cm, BC = ${p.BC} cm, CD = ${p.CD} cm and DA = ${p.DA} cm. How much wood (perimeter, in cm) is needed?`,a:p.AB+p.BC+p.CD+p.DA,p}}},
+
+{id:'data',name:'Data and its representation',where:'Class sports survey',fit:6.5,ty:1,
+ params:[{k:'Cricket',l:'Votes for cricket',min:0,max:20,v:12},{k:'Football',l:'Votes for football',min:0,max:20,v:6},{k:'Kabaddi',l:'Votes for kabaddi',min:0,max:20,v:4},{k:'Badminton',l:'Votes for badminton',min:0,max:20,v:5},{k:'Chess',l:'Votes for chess',min:0,max:20,v:3}],
+ build(p){const K=['Cricket','Football','Kabaddi','Badminton','Chess'],col=[C.b,C.o,C.p,C.y,C.t],tot=K.reduce((s,k)=>s+p[k],0);ground(8);
+  K.forEach((k,i)=>{const x=-4+i*2,h=Math.max(.05,p[k]*.22);box(.9,h,.9,col[i],x,0,-1.7);label(String(p[k]),x,h+.45,-1.7,.4);label(k,x,.2,-.7,.32)});
+  if(!tot)return;let st=0;K.forEach((k,i)=>{if(!p[k])return;const len=p[k]/tot*Math.PI*2,mid=st+len/2;const m=add(new T.CylinderGeometry(1.8,1.8,.4,48,1,false,st,len),col[i],Math.sin(mid)*.08,.2,2.6+Math.cos(mid)*.08);
+   label(Math.round(p[k]/tot*100)+'%',Math.sin(mid)*1.15,.75,2.6+Math.cos(mid)*1.15,.32);st+=len})},
+ text(p){const K=['Cricket','Football','Kabaddi','Badminton','Chess'],tot=K.reduce((s,k)=>s+p[k],0);if(!tot)return{story:'Nobody has voted yet. Move a slider to add votes.',steps:['A graph needs data first!']};
+  const top=K.reduce((a,k)=>p[k]>p[a]?k:a,K[0]);
+  return{story:`Your class of <b>${tot}</b> students voted for their favourite sport. A long list of numbers is hard to read, so we draw it: a <b>bar graph</b> at the back and a <b>pie chart</b> in front.`,
+  steps:[`Bar graph: the taller the bar, the more votes. <b>${top}</b> is the most popular.`,`Total votes = ${K.map(k=>p[k]).join(' + ')} = ${tot}`,...K.filter(k=>p[k]).map(k=>`${k}: ${p[k]} out of ${tot} = ${fmt(p[k]/tot*100)}%. Pie slice = ${p[k]}/${tot} × 360° = <b>${fmt(p[k]/tot*360)}°</b>`),`All the slice angles add up to 360°, one full circle.`]}},
+ quiz(){const v=[ri(3,12),ri(2,9),ri(1,8),ri(1,8),ri(1,6)],tot=v.reduce((s,x)=>s+x,0);return{q:`Votes: cricket ${v[0]}, football ${v[1]}, kabaddi ${v[2]}, badminton ${v[3]}, chess ${v[4]}. What is the angle of the cricket slice in the pie chart? (nearest degree)`,a:Math.round(v[0]/tot*360),tol:.6,p:{Cricket:v[0],Football:v[1],Kabaddi:v[2],Badminton:v[3],Chess:v[4]}}}},
+
+{id:'prob',name:'Probability',where:'Traffic light on the way to school',fit:5.8,ty:2,
+ params:[{k:'kind',l:'Experiment',opts:['Traffic light','Coin','Dice'],v:'Traffic light'},{k:'N',l:'Number of tries',min:10,max:1000,step:10,v:100}],
+ build(p){const O=p.kind==='Coin'?[['Heads',1,C.y],['Tails',1,C.o]]:p.kind==='Dice'?[1,2,3,4,5,6].map(n=>[String(n),1,RING[n-1]]):[['Red',40,C.r],['Yellow',5,C.y],['Green',30,C.g]];
+  const tot=O.reduce((s,o)=>s+o[1],0),cnt=O.map(()=>0);for(let i=0;i<p.N;i++){let r=Math.random()*tot;for(let j=0;j<O.length;j++){r-=O[j][1];if(r<0){cnt[j]++;break}}}
+  p._cnt=cnt;ground(8);const tk=[];
+  if(p.kind==='Traffic light'){cyl(.1,3,C.d,-3,0,0);box(.75,1.9,.6,C.d,-3,3,0);const L=[[C.r,4.5],[C.y,3.95],[C.g,3.4]].map(([c,y])=>{const m=new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.1});ball(.24,m,-3,y,.3);return m});
+   tk.push(t=>{const s=(t/100)%75,on=s<40?0:s<70?2:1;L.forEach((m,i)=>m.emissiveIntensity=i===on?1:.05)})}
+  else if(p.kind==='Coin'){const m=cyl(.8,.12,C.y,-3,1.3,0,.8,40);m.rotation.x=Math.PI/2;tk.push(()=>{if(!reduce)m.rotation.x+=.08})}
+  else{const die=new T.Group();die.position.set(-3,1.6,0);G.add(die);PAR=die;box(1.2,1.2,1.2,C.w,0,-.6,0);
+   const pat={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[-1,0],[-1,1],[1,-1],[1,0],[1,1]]};
+   for(const[n,v]of[[1,[0,1,0]],[6,[0,-1,0]],[2,[1,0,0]],[5,[-1,0,0]],[3,[0,0,1]],[4,[0,0,-1]]])for(const[a,b]of pat[n]){const q=v[1]?[a*.3,v[1]*.6,b*.3]:v[0]?[v[0]*.6,a*.3,b*.3]:[a*.3,b*.3,v[2]*.6];ball(.09,C.d,...q)}
+   PAR=G;tk.push(()=>{if(!reduce){die.rotation.x+=.013;die.rotation.y+=.017}})}
+  const sp=Math.min(1.3,4.6/O.length);O.forEach((o,i)=>{const x=-.6+i*sp+sp/2,pr=o[1]/tot,f=cnt[i]/p.N;add(new T.BoxGeometry(sp*.8,pr*5,sp*.8),glass(o[2],.25),x,pr*2.5,0);box(sp*.55,Math.max(.03,f*5),sp*.55,o[2],x,0,0);label(Math.round(f*100)+'%',x,f*5+.45,0,.32);label(o[0],x,.2,sp*.6+.3,.3)});
+  label('solid = what happened · glass = expected',1.6,5.6,0,.3);G.userData.tick=t=>tk.forEach(f=>f(t))},
+ text(p){const c=p._cnt||[];if(p.kind==='Traffic light')return{story:`On your way to school there is a traffic light. Red stays on for <b>40</b> seconds, yellow for <b>5</b> and green for <b>30</b>. One full cycle is 75 seconds. If you reach it at a random moment, what is the chance it is green?`,
+   steps:[`Probability = favourable outcomes ÷ all outcomes. Here: time green ÷ total time.`,`P(green) = 30/75 = 2/5 = <b>0.4</b>, that is 40%.`,`P(red) = 40/75 ≈ 0.53 and P(yellow) = 5/75 ≈ 0.07. All three add up to 1.`,`We pretended to arrive ${p.N} times: red ${c[0]}, yellow ${c[1]}, green ${c[2]}. Green came ${fmt(c[2]/p.N*100)}% of the time.`,`Small numbers of tries are bumpy. Push the slider to 1000 and the solid bars get closer to the glass ones.`]};
+  if(p.kind==='Coin')return{story:`Before a cricket match the captains toss a coin. It has 2 sides, and each side is equally likely.`,steps:[`P(heads) = 1/2 = 0.5 and P(tails) = 1/2 = 0.5.`,`We tossed ${p.N} times: heads ${c[0]}, tails ${c[1]}.`,`That is ${fmt(c[0]/p.N*100)}% heads. Close to 50%, but rarely exactly.`,`More tosses → results closer to 50%.`]};
+  return{story:`In Ludo you need a 6 to start. A dice has 6 faces, each equally likely.`,steps:[`P(any one number) = 1/6 ≈ 0.17.`,`P(an even number) = 3/6 = 1/2, because 2, 4 and 6 are even.`,`We rolled ${p.N} times: ${c.map((x,i)=>`${i+1} came ${x} times`).join(', ')}.`,`P(getting 7) = 0. It can never happen. P(number less than 7) = 1. It always happens.`]}},
+ quiz(){const r=pick([30,40,45,50,60]),y=pick([5,10]),g=pick([20,25,30,40]);return{q:`A traffic light is red for ${r} s, yellow for ${y} s and green for ${g} s. What is the probability that it is red when you arrive? (decimal, 2 places)`,a:r/(r+y+g)}}},
+
+{id:'squares',name:'Squares and square roots',where:'Tiling your room floor',fit:6,ty:.3,
+ params:[{k:'n',l:'Tiles along one side',min:1,max:15,v:6}],
+ build(p){const n=p.n,u=Math.min(.8,8/n),o=(n-1)*u/2;ground(8);
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const k=Math.max(i,j);box(u*.92,.15+k*.04,u*.92,RING[k%6],i*u-o,0,j*u-o)}
+  if(n<=9)for(let k=0;k<n;k++)label('+'+(2*k+1),k*u-o,.6+k*.04,k*u-o,.3);label(`${n} × ${n} = ${n*n}`,0,1.6+n*.04,0,.55,C.y)},
+ text(p){const n=p.n,s=n*n;return{story:`You are tiling a square room with square tiles. With <b>${n}</b> tiles along each side you need ${n} × ${n} = <b>${s}</b> tiles. Going backwards: if you have ${s} tiles and want a square floor, each side is √${s} = ${n}.`,
+  steps:[`Each coloured L-shape adds the next odd number: 1, 3, 5, 7…`,`1 + 3 + 5 + … + ${2*n-1} = ${s}. The first ${n} odd numbers always add up to ${n}².`,`So <b>√${s} = ${n}</b>`,`${s} ends in ${s%10}. A square number never ends in 2, 3, 7 or 8.`,`Next square: ${(n+1)**2}. The gap is ${2*n+1}, which is the next L-shape!`,`Real life: a chessboard is 8 × 8 = 64 squares.`]}},
+ quiz(){const k=ri(6,25);return{q:`A square courtyard uses ${k*k} square tiles. How many tiles are along one side?`,a:k,p:k<=15?{n:k}:null}}},
+
+{id:'cubes',name:'Cubes and cube roots',where:'Mango boxes in a godown',fit:5,ty:1.5,
+ params:[{k:'n',l:'Boxes along each edge',min:1,max:8,v:3}],
+ build(p){const n=p.n,u=Math.min(.9,4.6/n),o=(n-1)*u/2,geo=new T.BoxGeometry(u*.94,u*.94,u*.94);ground(7);
+  for(let y=0;y<n;y++)for(let i=0;i<n;i++)for(let j=0;j<n;j++)add(geo,RING[y%6],i*u-o,y*u+u/2,j*u-o);
+  label(`${n} × ${n} × ${n} = ${n**3}`,0,n*u+.7,0,.55,C.y)},
+ text(p){const n=p.n,c=n**3,f=[];let m=n;for(let d=2;m>1;d++)while(m%d===0){f.push(d);m/=d}
+  return{story:`A mango seller stacks boxes in the godown as one big cube: <b>${n}</b> long, <b>${n}</b> wide and <b>${n}</b> high. Each colour is one layer.`,
+  steps:[`One layer has ${n} × ${n} = ${n*n} boxes.`,`There are ${n} layers, so ${n*n} × ${n} = <b>${c}</b> boxes. That is ${n}³.`,`Cube root goes backwards: <b>∛${c} = ${n}</b>`,n>1?`Prime factors of ${c}: ${f.map(x=>`(${x}×${x}×${x})`).join(' × ')}. Take one number from each group of three: ${f.join(' × ')} = ${n}.`:`1 × 1 × 1 = 1, so ∛1 = 1.`,`Cube numbers: 1, 8, 27, 64, 125, 216, 343, 512…`,`Fun fact: 1729 = 1³ + 12³ = 9³ + 10³. It is called the Ramanujan number!`]}},
+ quiz(){const k=ri(2,12);return{q:`What is the cube root of ${k**3}?`,a:k,p:k<=8?{n:k}:null}}},
+
+{id:'percent',name:'Applications of percentages',where:'Diwali sale on a bicycle',fit:4.8,ty:.8,
+ params:[{k:'price',l:'Marked price (₹)',min:500,max:20000,step:500,v:8000},{k:'disc',l:'Discount (%)',min:0,max:60,step:5,v:20},{k:'gst',l:'GST (%)',opts:['0','5','12','18','28'],v:'12'}],
+ build(p){const g=+p.gst,gc=Math.round((100-p.disc)*g/100);ground(6);
+  for(let i=0;i<100;i++){const r=Math.floor(i/10),c=i%10,x=(c-4.5)*.5,z=(r-4.5)*.5;if(i<p.disc)add(new T.BoxGeometry(.44,.44,.44),glass(C.o,.55),x,1.6,z);else box(.44,.44,.44,C.b,x,0,z)}
+  for(let i=0;i<gc;i++){const j=99-i,r=Math.floor(j/10),c=j%10;box(.44,.44,.44,C.y,(c-4.5)*.5,.48,(r-4.5)*.5)}
+  label(`100 cubes = ${rs(p.price)}`,0,3.1,0,.45);if(p.disc)label(`−${p.disc}% discount`,0,2.35,-2.3,.4,C.o,'#fff');if(g)label(`+${g}% GST`,0,1.45,2.3,.4,C.y)},
+ text(p){const g=+p.gst,da=p.price*p.disc/100,sp=p.price-da,tx=r2(sp*g/100);return{story:`It is Diwali and a shop has a sale on a bicycle marked at <b>${rs(p.price)}</b>. Discount: <b>${p.disc}%</b>. GST: <b>${g}%</b>. Per cent means "out of 100", so think of the price as 100 cubes.`,
+  steps:[`Each cube is worth ${rs(p.price/100)}.`,`${p.disc}% off: ${p.disc} orange cubes float away = ${rs(da)}.`,`Sale price = ${rs(p.price)} − ${rs(da)} = <b>${rs(sp)}</b>`,g?`GST is added on the sale price: ${g}% of ${rs(sp)} = ${rs(tx)} (the yellow cubes).`:`No GST on this item.`,`You pay <b>${rs(sp+tx)}</b>`,`Careful: ${p.disc}% off and then ${g}% tax is not the same as ${Math.abs(p.disc-g)}% ${p.disc>g?'off':'extra'}, because the tax is worked out on the smaller price.`]}},
+ quiz(){const price=ri(10,90)*100,d=pick([10,20,25,30,40,50]);return{q:`A pair of shoes is marked ${rs(price)} with ${d}% off. What is the sale price in rupees (no GST)?`,a:price*(100-d)/100,p:{price:Math.min(20000,Math.max(500,Math.round(price/500)*500)),disc:d,gst:'0'}}}},
+
+{id:'interest',name:'Simple and compound interest',where:'Money in a bank deposit',fit:6.2,ty:2,
+ params:[{k:'P',l:'Money you put in, P (₹)',min:1000,max:100000,step:1000,v:10000},{k:'R',l:'Rate per year, R (%)',min:1,max:20,v:10},{k:'Y',l:'Time, T (years)',min:1,max:10,v:5}],
+ build(p){const T_=p.Y,si=y=>p.P*(1+p.R*y/100),ci=y=>p.P*Math.pow(1+p.R/100,y),sc=4.6/ci(T_),dx=Math.min(1.3,9/(T_+1)),x0=-T_*dx/2,r=Math.min(.36,dx*.36);ground(8);
+  for(let y=0;y<=T_;y++){const x=x0+y*dx,a=si(y),b=ci(y);cyl(r,a*sc,C.y,x,0,-1,r,28);cyl(r,b*sc,C.o,x,0,1,r,28);
+   if(T_<=5||y%2===0||y===T_){label('₹'+fmt(Math.round(a)),x,a*sc+.35,-1,.26);label('₹'+fmt(Math.round(b)),x,b*sc+.35,1,.26)}label('Yr '+y,x,.15,2.1,.28)}
+  label('Simple',x0-1.4,.5,-1,.36,C.y);label('Compound',x0-1.6,.5,1,.36,C.o,'#fff')},
+ text(p){const SI=p.P*p.R*p.Y/100,A=p.P*Math.pow(1+p.R/100,p.Y),CI=A-p.P;return{story:`You put <b>${rs(p.P)}</b> in a bank fixed deposit at <b>${p.R}%</b> a year for <b>${p.Y}</b> years. With simple interest (yellow) the bank pays interest only on your first money. With compound interest (orange) the interest also earns interest, like a snowball rolling downhill.`,
+  steps:[`SI = P × R × T ÷ 100 = ${fmt(p.P)} × ${p.R} × ${p.Y} ÷ 100 = <b>${rs(SI)}</b>`,`Amount with SI = ${rs(p.P)} + ${rs(SI)} = ${rs(p.P+SI)}`,`CI amount = P × (1 + R/100)<sup>T</sup> = ${fmt(p.P)} × ${fmt(1+p.R/100)}<sup>${p.Y}</sup> = <b>${rs(r2(A))}</b>`,`CI = ${rs(r2(A))} − ${rs(p.P)} = ${rs(r2(CI))}`,`Compound interest gives ${rs(r2(CI-SI))} more. The orange towers grow faster every year.`,`Real life: banks, post office savings and loans use compound interest. So does the growth of a town's population!`]}},
+ quiz(){const P=ri(2,20)*1000,R=pick([5,6,8,10,12]),Y=ri(2,5);return{q:`Find the simple interest on ${rs(P)} at ${R}% per year for ${Y} years (in ₹).`,a:P*R*Y/100,p:{P,R,Y}}}},
+
+{id:'identities',name:'Algebraic expressions and identities',where:'Garden plots and tiles',fit:5,ty:.5,
+ params:[{k:'id',l:'Identity',opts:['(a+b)²','(a−b)²','(a+b)(a−b)','(x+a)(x+b)'],v:'(a+b)²'},{k:'a',l:'a',min:1,max:6,v:4},{k:'b',l:'b',min:1,max:6,v:2}],
+ build(p){const u=.5;let ox=0,oz=0;ground(7);
+  const tile=(x0,z0,w,d,h,c,t,y=0)=>{if(w<=0||d<=0)return;box(w*u-.04,h,d*u-.04,c,(x0+w/2)*u-ox,y,(z0+d/2)*u-oz);if(t)label(t,(x0+w/2)*u-ox,y+h+.35,(z0+d/2)*u-oz,.34)};
+  const A=Math.max(p.a,p.b),B=Math.min(p.a,p.b),D=A-B;
+  if(p.id==='(a+b)²'){const S=p.a+p.b;ox=oz=S*u/2;tile(0,0,p.a,p.a,.3,C.b,`a² = ${p.a*p.a}`);tile(p.a,0,p.b,p.a,.45,C.y,`ab = ${p.a*p.b}`);tile(0,p.a,p.a,p.b,.45,C.y,`ab = ${p.a*p.b}`);tile(p.a,p.a,p.b,p.b,.6,C.o,`b² = ${p.b*p.b}`);
+   label(`a = ${p.a}`,p.a*u/2-ox,.2,oz+.45,.32,C.b,'#fff');label(`b = ${p.b}`,(p.a+p.b/2)*u-ox,.2,oz+.45,.32,C.o,'#fff')}
+  else if(p.id==='(a−b)²'){ox=oz=A*u/2;tile(0,0,D,D,.6,C.g,D?`(a−b)² = ${D*D}`:'');tile(D,0,B,A,.3,C.y,`ab = ${A*B}`);tile(0,D,A,B,.3,C.p,`ab = ${A*B}`,.32);label('b² taken away twice',(D+B/2)*u-ox,1.3,(D+B/2)*u-oz,.32,C.r,'#fff')}
+  else if(p.id==='(a+b)(a−b)'){const W=2*A+B+1;ox=W*u/2;oz=A*u/2;tile(0,0,A,D,.4,C.b,'');tile(0,D,D,B,.4,C.t,'');tile(D,D,B,B,.4,C.o,'b² removed',1.2);
+   tile(A+1,0,A,D,.4,C.b,'');tile(2*A+1,0,B,D,.4,C.t,'');label('move the green piece →',(A+.5)*u-ox,1.6,0,.3);label(`(a+b) × (a−b) = ${A+B} × ${D}`,(A+1+(A+B)/2)*u-ox,.9,(D+1)*u-oz,.34,C.y)}
+  else{const X=4;ox=(X+p.a)*u/2;oz=(X+p.b)*u/2;tile(0,0,X,X,.3,C.b,'x²');tile(X,0,p.a,X,.45,C.y,`${p.a}x`);tile(0,X,X,p.b,.45,C.p,`${p.b}x`);tile(X,X,p.a,p.b,.6,C.o,`${p.a*p.b}`);label('x',X*u/2-ox,.2,-oz-.4,.34,C.b,'#fff');label(`${p.a}`,(X+p.a/2)*u-ox,.2,-oz-.4,.34,C.y)}},
+ text(p){const{a,b}=p,A=Math.max(a,b),B=Math.min(a,b);
+  if(p.id==='(a+b)²')return{story:`A square garden has side (a + b) = ${a} + ${b} = <b>${a+b}</b> m. We split it into plots: a blue lawn, two yellow flower beds and an orange vegetable patch.`,steps:[`Whole garden: (${a} + ${b})² = ${a+b}² = <b>${(a+b)**2}</b> m²`,`Blue a² = ${a*a}, two yellow ab = 2 × ${a*b} = ${2*a*b}, orange b² = ${b*b}`,`${a*a} + ${2*a*b} + ${b*b} = ${(a+b)**2}. Same answer!`,`So <b>(a + b)² = a² + 2ab + b²</b>`,`Mental maths trick: 103² = (100 + 3)² = 10000 + 600 + 9 = 10609`]};
+  if(p.id==='(a−b)²')return{story:`Start with a square of side a = ${A}. Cut away two strips of width b = ${B}. What is left is the green square of side a − b = ${A-B}.${a<b?' (We swapped a and b so that a is the bigger one.)':''}`,steps:[`Big square: a² = ${A*A}`,`Take away two strips: 2ab = 2 × ${A*B} = ${2*A*B}`,`The small corner b² = ${B*B} was taken away twice, so add it back once.`,`${A*A} − ${2*A*B} + ${B*B} = <b>${(A-B)**2}</b> = (${A} − ${B})²`,`So <b>(a − b)² = a² − 2ab + b²</b>`,`Trick: 99² = (100 − 1)² = 10000 − 200 + 1 = 9801`]};
+  if(p.id==='(a+b)(a−b)')return{story:`Take a square tile of side a = ${A} and cut a small square of side b = ${B} from its corner. Slide the green strip to the end and the leftover makes a neat rectangle.`,steps:[`Left: a² − b² = ${A*A} − ${B*B} = ${A*A-B*B}`,`Right: the same pieces form a rectangle ${A+B} long and ${A-B} wide.`,`${A+B} × ${A-B} = <b>${(A+B)*(A-B)}</b>`,`So <b>(a + b)(a − b) = a² − b²</b>`,`Trick: 98 × 102 = (100 − 2)(100 + 2) = 10000 − 4 = 9996`]};
+  return{story:`A rectangular plot is (x + ${a}) metres long and (x + ${b}) metres wide, where x is an unknown length. Algebra tiles show each part of the area.`,steps:[`Blue square: x × x = x²`,`Yellow strip: ${a} × x = ${a}x. Pink strip: ${b} × x = ${b}x`,`Orange corner: ${a} × ${b} = ${a*b}`,`Add them: <b>(x + ${a})(x + ${b}) = x² + ${a+b}x + ${a*b}</b>`,`Rule: (x + a)(x + b) = x² + (a + b)x + ab`,`If x = 10: (10 + ${a})(10 + ${b}) = ${(10+a)*(10+b)}`]}},
+ quiz(){const k=ri(1,9);return Math.random()<.5?{q:`Use (a + b)(a − b) = a² − b²: what is ${100-k} × ${100+k}?`,a:10000-k*k}:{q:`Use (a + b)² = a² + 2ab + b²: what is ${100+k}²?`,a:(100+k)**2}}},
+
+{id:'solids',name:'Visualising solid shapes',where:'Shapes around you',fit:4.6,ty:1.5,
+ params:[{k:'s',l:'Solid',opts:Object.keys(SOLIDS),v:'Cube'}],
+ build(p){const S=SOLIDS[p.s],g=S.g();g.computeBoundingBox();g.translate(0,-g.boundingBox.min.y,0);ground(6);
+  const m=add(g,glass(C.b,.55));const e=new T.EdgesGeometry(g,25).attributes.position.array,V=new Map();
+  for(let i=0;i<e.length;i+=6){rod([e[i],e[i+1],e[i+2]],[e[i+3],e[i+4],e[i+5]],S.c?.025:.05,C.d);if(!S.c)for(const j of[i,i+3])V.set(e.slice(j,j+3).map(v=>v.toFixed(2)).join(),[e[j],e[j+1],e[j+2]])}
+  V.forEach(v=>ball(.13,C.p,...v));if(p.s==='Cone')ball(.13,C.p,0,3.2,0);g.computeBoundingBox();
+  label(S.c?p.s:`F ${S.F} · V ${S.V} · E ${S.E}`,0,g.boundingBox.max.y+.8,0,.48,C.y)},
+ text(p){const S=SOLIDS[p.s];return{story:`A <b>${p.s.toLowerCase()}</b> is a 3D solid. You see it in ${S.o}. Tap Front, Side and Top to see the three flat views an architect would draw.`,
+  steps:S.c?[`It has a curved surface, so we do not count faces like a box.`,`It has ${S.t}.`,`Euler's rule F + V − E = 2 is only for solids with flat faces (polyhedrons).`,`Front view of a ${p.s.toLowerCase()}: ${p.s==='Sphere'?'a circle':p.s==='Cone'?'a triangle':'a rectangle'}. Top view: a circle.`]:
+  [`Faces (flat sides) F = ${S.F}`,`Vertices (pink corners) V = ${S.V}`,`Edges (dark lines) E = ${S.E}`,`Euler's rule: F + V − E = ${S.F} + ${S.V} − ${S.E} = <b>2</b>. It works for every polyhedron!`,`A "net" is the flat paper shape you fold to make it. A cube's net has 6 squares.`]}},
+ quiz(){const L=[['pentagonal prism',7,10,15],['hexagonal prism',8,12,18],['triangular pyramid',4,4,6],['pentagonal pyramid',6,6,10],['octahedron',8,6,12]],s=pick(L);return{q:`A ${s[0]} has ${s[1]} faces and ${s[2]} vertices. Using Euler's rule, how many edges does it have?`,a:s[3]}}},
+
+{id:'area',name:'Area of polygons',where:"A farmer's field",fit:5.5,ty:.3,
+ params:[{k:'a',l:'Side along the road, a (m)',min:2,max:12,v:9},{k:'b',l:'Back side, b (m)',min:1,max:12,v:5},{k:'h',l:'Distance between them, h (m)',min:2,max:10,v:6}],
+ build(p){const s=.55,A=[-p.a/2*s,p.h/2*s],B=[p.a/2*s,p.h/2*s],Cc=[p.b/2*s,-p.h/2*s],D=[-p.b/2*s,-p.h/2*s];ground(8);
+  slab([A,B,Cc],.15,C.g);slab([A,Cc,D],.15,C.y);box(p.a*s+3,.05,.8,C.road,0,0,A[1]+.7);
+  rod([D[0],.25,D[1]],[D[0],.25,A[1]],.03,C.r);label(`h = ${p.h} m`,D[0]-.75,.6,0,.32,C.r,'#fff');
+  label(`a = ${p.a} m`,0,.4,A[1]+.7,.36);label(`b = ${p.b} m`,0,.45,D[1]-.4,.36);
+  label(`wheat ${fmt(p.a*p.h/2)} m²`,(A[0]+B[0]+Cc[0])/3,.7,(A[1]+B[1]+Cc[1])/3,.3);label(`mustard ${fmt(p.b*p.h/2)} m²`,(A[0]+Cc[0]+D[0])/3,1,(A[1]+Cc[1]+D[1])/3,.3)},
+ text(p){const T_=(p.a+p.b)*p.h/2;return{story:`Ramesh's field is a <b>trapezium</b>: the side along the road is ${p.a} m, the back side is ${p.b} m, and these two sides are parallel and ${p.h} m apart. He grows wheat in one triangle and mustard in the other.`,
+  steps:[`Draw a diagonal. The field becomes 2 triangles.`,`Green triangle: ½ × base × height = ½ × ${p.a} × ${p.h} = ${fmt(p.a*p.h/2)} m²`,`Yellow triangle: ½ × ${p.b} × ${p.h} = ${fmt(p.b*p.h/2)} m²`,`Total = ½ × h × (a + b) = ½ × ${p.h} × ${p.a+p.b} = <b>${fmt(T_)} m²</b>`,`Any polygon can be cut into triangles, so you can always find its area this way.`,`Rhombus shortcut: area = ½ × diagonal 1 × diagonal 2.`]}},
+ quiz(){const a=ri(4,12),b=ri(2,10),h=ri(2,10);return{q:`A trapezium field has parallel sides ${a} m and ${b} m, ${h} m apart. What is its area in m²?`,a:(a+b)*h/2,p:{a,b,h}}}},
+
+{id:'surface',name:'Surface area and volume',where:'Water tank on the roof',fit:4.8,ty:1.8,
+ params:[{k:'sh',l:'Tank shape',opts:['Cuboid','Cylinder','Cube'],v:'Cuboid'},{k:'l',l:'Length / radius / side (m)',min:1,max:6,v:3},{k:'b',l:'Breadth (m) — cuboid only',min:1,max:6,v:2},{k:'h',l:'Height (m) — not for cube',min:1,max:6,v:2},{k:'f',l:'Water filled (%)',min:0,max:100,step:10,v:60}],
+ build(p){const cy=p.sh==='Cylinder',cu=p.sh==='Cube',L=cy?2*p.l:p.l,B=cy?2*p.l:cu?p.l:p.b,H=cu?p.l:p.h,s=4.4/Math.max(L,B,H),W=L*s,D=B*s,Hh=H*s;ground(7);
+  box(W+.8,.2,D+.8,'#b9a58c',0,0,0);const gg=cy?new T.CylinderGeometry(W/2,W/2,Hh,48):new T.BoxGeometry(W,Hh,D);const gm=add(gg,glass('#9cc8ff',.2),0,.2+Hh/2,0);
+  if(p.f>0)add(cy?new T.CylinderGeometry(W/2-.03,W/2-.03,Hh*p.f/100,48):new T.BoxGeometry(W-.06,Hh*p.f/100,D-.06),glass(C.b,.75),0,.2+Hh*p.f/200,0);
+  const e=new T.EdgesGeometry(gg,25).attributes.position.array;for(let i=0;i<e.length;i+=6)rod([e[i],e[i+1]+.2+Hh/2,e[i+2]],[e[i+3],e[i+4]+.2+Hh/2,e[i+5]],.03,C.d);
+  label(cy?`r = ${p.l} m`:`l = ${p.l} m`,0,.15,D/2+.7,.34);if(!cy&&!cu)label(`b = ${p.b} m`,W/2+.8,.15,0,.34);label(`h = ${H} m`,-W/2-.8,Hh/2+.2,0,.34);label(`${p.f}% full`,0,Hh+.8,0,.4,C.b,'#fff')},
+ text(p){const pi=3.14;let LSA,TSA,V,f1,f2,f3;
+  if(p.sh==='Cylinder'){const r=p.l,h=p.h;LSA=2*pi*r*h;TSA=2*pi*r*(r+h);V=pi*r*r*h;f1=`Curved surface = 2πrh = 2 × 3.14 × ${r} × ${h} = ${fmt(LSA)} m²`;f2=`Total surface = 2πr(r + h) = ${fmt(TSA)} m²`;f3=`Volume = πr²h = 3.14 × ${r}² × ${h} = <b>${fmt(V)} m³</b>`}
+  else if(p.sh==='Cube'){const a=p.l;LSA=4*a*a;TSA=6*a*a;V=a**3;f1=`4 side walls = 4a² = ${LSA} m²`;f2=`All 6 faces = 6a² = ${TSA} m²`;f3=`Volume = a³ = ${a}³ = <b>${V} m³</b>`}
+  else{const{l,b,h}=p;LSA=2*h*(l+b);TSA=2*(l*b+b*h+h*l);V=l*b*h;f1=`4 side walls = 2h(l + b) = 2 × ${h} × ${l+b} = ${LSA} m²`;f2=`All 6 faces = 2(lb + bh + hl) = ${TSA} m²`;f3=`Volume = l × b × h = ${l} × ${b} × ${h} = <b>${V} m³</b>`}
+  return{story:`Your family has a <b>${p.sh.toLowerCase()}</b> water tank on the roof. Painting the outside needs its <b>surface area</b>. Filling it needs its <b>volume</b>.`,
+  steps:[f1,f2,f3,`1 m³ holds 1000 litres, so the full tank holds ${fmt(V*1000)} L.`,`Right now it is ${p.f}% full: ${fmt(V*1000*p.f/100)} L of water.`,`If a family uses 500 L a day, a full tank lasts about ${fmt(V*1000/500)} days.`]}},
+ quiz(){const l=ri(1,5),b=ri(1,4),h=ri(1,3);return{q:`A cuboid tank is ${l} m long, ${b} m wide and ${h} m high. How many litres does it hold when full?`,a:l*b*h*1000,p:{sh:'Cuboid',l,b,h,f:100}}}},
+
+{id:'exponents',name:'Exponents and powers',where:'A forwarded video',fit:5,ty:2,
+ params:[{k:'base',l:'Friends each person forwards to',min:2,max:5,v:2},{k:'n',l:'Rounds of forwarding',min:0,max:8,v:5}],
+ build(p){let ne=p.n;while(p.base**ne>729)ne--;p._ne=ne;ground(7);const sg=new T.SphereGeometry(1,12,8);
+  for(let k=0;k<=ne;k++){const c=p.base**k,m=Math.ceil(Math.sqrt(c)),sp=Math.min(.5,5/m),y=(ne-k)*.8,im=new T.InstancedMesh(sg,mat(RING[k%6]),c),M=new T.Matrix4();
+   for(let i=0;i<c;i++){M.makeScale(sp*.38,sp*.38,sp*.38);M.setPosition((i%m-(m-1)/2)*sp,y+sp*.38+.08,(Math.floor(i/m)-(m-1)/2)*sp);im.setMatrixAt(i,M)}
+   im.castShadow=true;PAR.add(im);box(m*sp+.2,.06,m*sp+.2,C.gy,0,y,0);label(`${p.base}${SUP(k)} = ${c}`,-(m*sp)/2-1.3,y+.3,0,.36,k===ne?C.y:'#fff')}},
+ text(p){const{base:b,n}=p,v=b**n,ne=p._ne??n;return{story:`You forward a funny video to <b>${b}</b> friends. Each of them forwards it to ${b} more friends, and so on. After <b>${n}</b> rounds, ${b}<sup>${n}</sup> = <b>${fmt(v)}</b> new people get it in that round alone!${ne<n?` (The model shows up to round ${ne}; the rest would not fit on the table.)`:''}`,
+  steps:[`${b}<sup>${n}</sup> means ${b} multiplied by itself ${n} times${n?': '+Array(n).fill(b).join(' × '):''} = ${fmt(v)}`,`Base = ${b}, exponent (power) = ${n}.`,`Any number to the power 0 is 1. Round 0 is just you.`,`Multiply powers of the same base: add the exponents. ${b}² × ${b}³ = ${b}<sup>5</sup> = ${b**5}`,`Negative power means "1 divided by": ${b}<sup>−${n||1}</sup> = 1/${b**(n||1)}`,`Big numbers made short: the Sun is about 150,000,000,000 m away = 1.5 × 10<sup>11</sup> m (standard form).`]}},
+ quiz(){const b=ri(2,5),n=ri(2,b<4?6:4);return{q:`What is ${b}${SUP(n)} ?`,a:b**n,p:{base:b,n}}}},
+
+{id:'variation',name:'Direct and inverse variations',where:'Petrol pump and building site',fit:5.5,ty:.8,
+ params:[{k:'kind',l:'Type',opts:['Direct: petrol and cost','Inverse: workers and days'],v:'Direct: petrol and cost'},{k:'x',l:'Litres / workers',min:1,max:12,v:4}],
+ build(p){ground(8);const x=p.x;
+  if(p.kind[0]==='D'){for(let i=0;i<x;i++){const X=(i-(x-1)/2)*.65;box(.48,.7,.34,C.r,X,0,-1);cyl(.05,.2,C.d,X+.14,.7,-1);cyl(.22,.55,C.y,X,0,1,.22,24);label('₹100',X,.9,1,.24)}
+   label(`${x} L`,0,1.4,-1,.45,C.r,'#fff');label(`₹${fmt(100*x)}`,0,1.7,1,.45,C.y)}
+  else{const d=24/x;box(6,1,.3,C.br,0,0,-2.4);for(let i=0;i<x;i++){const X=(i-(x-1)/2)*.6;cyl(.15,.55,C.b,X,0,-1.2,.2);ball(.15,'#f2c9a0',X,.72,-1.2);ball(.16,C.y,X,.8,-1.2)}
+   const L=d*.34;box(L,.25,.5,C.o,-L/2+(-4+L/2)+L/2,0,1);for(let k=1;k<d;k++)box(.03,.27,.52,C.w,-4+k*.34,0,1);label(`${fmt(d)} days`,-4+L/2,.8,1,.42,C.o,'#fff');label(`${x} workers`,0,1.5,-1.2,.42)}},
+ text(p){const x=p.x;if(p.kind[0]==='D')return{story:`At the petrol pump, 1 litre costs about ₹100. If you buy more litres, you pay more. Both go up together at the same rate. That is <b>direct variation</b>.`,
+   steps:[`${x} litres cost ${x} × ₹100 = <b>₹${fmt(100*x)}</b>`,`Double the litres → double the cost. Half the litres → half the cost.`,`Cost ÷ litres always gives the same number: ${100*x} ÷ ${x} = 100. This fixed number k is the "constant".`,`Rule: y = k × x, or y/x = k`,`Also direct: more notebooks bought, more money paid; faster car, more distance in an hour.`]};
+  const d=24/x;return{story:`A wall needs <b>24 worker-days</b> of work. With more workers it gets built faster. One goes up while the other goes down. That is <b>inverse variation</b>.`,
+   steps:[`${x} workers take 24 ÷ ${x} = <b>${fmt(d)} days</b>`,`Double the workers → half the days.`,`Workers × days always gives the same number: ${x} × ${fmt(d)} = 24.`,`Rule: x × y = k`,`Also inverse: a faster train takes less time for the same journey; more students sharing a pizza get smaller slices.`]}},
+ quiz(){let w=ri(2,6),d=ri(4,12),w2;do{w2=ri(2,12)}while(w2===w||(w*d)%w2);return{q:`${w} workers build a wall in ${d} days. How many days will ${w2} workers take?`,a:w*d/w2}}},
+
+{id:'factor',name:'Factorisation',where:'Algebra tiles puzzle',fit:5.5,ty:.3,
+ params:[{k:'mode',l:'Tiles',opts:['Mixed up','Arranged'],v:'Arranged'},{k:'a',l:'a',min:1,max:5,v:2},{k:'b',l:'b',min:1,max:5,v:3}],
+ build(p){const X=3,u=.55,W=(X+p.a)*u,D=(X+p.b)*u,tiles=[];ground(8);
+  const mk=(w,d,c,t,ax,az)=>{const m=box(w*u-.05,.3,d*u-.05,c,0,0,0);PAR=m;if(t)label(t,0,.45,0,.3);PAR=G;tiles.push({m,A:[ax*u-W/2,az*u-D/2]})};
+  mk(X,X,C.b,'x²',X/2,X/2);for(let i=0;i<p.a;i++)mk(1,X,C.y,'x',X+i+.5,X/2);for(let j=0;j<p.b;j++)mk(X,1,C.p,'x',X/2,X+j+.5);for(let i=0;i<p.a;i++)for(let j=0;j<p.b;j++)mk(1,1,C.o,'1',X+i+.5,X+j+.5);
+  tiles.forEach((t,i)=>{const a=i*2.39996,r=2.6+(i%3)*.9;t.S=[Math.cos(a)*r,Math.sin(a)*r*.85,a]});
+  const arr=p.mode==='Arranged',t0=performance.now();
+  if(arr){label(`x + ${p.a}`,0,.2,D/2+.55,.38,C.y);label(`x + ${p.b}`,-W/2-.9,.2,0,.38,C.p,'#fff')}
+  G.userData.tick=()=>{let k=reduce?1:Math.min(1,(performance.now()-t0)/1300);k=k*k*(3-2*k);
+   tiles.forEach(t=>{const f=arr?t.S:[...t.A,0],g=arr?[...t.A,0]:t.S;t.m.position.x=f[0]+(g[0]-f[0])*k;t.m.position.z=f[1]+(g[1]-f[1])*k;t.m.rotation.y=f[2]+(g[2]-f[2])*k})}},
+ text(p){const{a,b}=p;return{story:`Factorising means breaking an expression into things that multiply together. Here is <b>x² + ${a+b}x + ${a*b}</b> as tiles: 1 big square (x²), ${a+b} long strips (x each) and ${a*b} small squares (1 each). Can they make one neat rectangle?`,
+  steps:[`Press "Mixed up", then "Arranged", and watch the tiles move.`,`All the tiles fit into one rectangle.`,`Its length is x + ${a} and its width is x + ${b}.`,`So <b>x² + ${a+b}x + ${a*b} = (x + ${a})(x + ${b})</b>`,`Shortcut: find two numbers that multiply to ${a*b} and add to ${a+b}. They are ${a} and ${b}!`,`Other kinds: common factor 6x + 9 = 3(2x + 3); difference of squares x² − 9 = (x + 3)(x − 3).`]}},
+ quiz(){const a=ri(1,5),b=ri(1,5);return{q:`x² + ${a+b}x + ${a*b} = (x + ${a})(x + ?). What is the missing number?`,a:b,p:{mode:'Arranged',a,b}}}},
+
+{id:'graphs',name:'Introduction to graphs',where:'School bus trip',fit:5.6,ty:2.3,
+ params:[{k:'v',l:'Speed of the bus (km/h)',min:10,max:60,step:5,v:40},{k:'t',l:'Hours travelled',min:1,max:6,v:4}],
+ build(p){const xs=h=>-3.3+h*1.1,ys=d=>d*4.5/360;ground(8);
+  rod([-3.3,0,0],[3.6,0,0],.04,C.d);rod([-3.3,0,0],[-3.3,4.9,0],.04,C.d);
+  for(let h=1;h<=6;h++){line([[xs(h),0,0],[xs(h),4.5,0]],'#9fb3cf');label(String(h),xs(h),-.25,.1,.28)}
+  for(let d=60;d<=360;d+=60){line([[-3.3,ys(d),0],[3.3,ys(d),0]],'#9fb3cf');label(String(d),-3.85,ys(d),0,.26)}
+  label('Time (hours)',.2,-.7,.1,.32);label('Distance (km)',-3.3,5.3,0,.32);let pr=[xs(0),0,0];
+  for(let h=1;h<=p.t;h++){const q=[xs(h),ys(p.v*h),0];box(.06,q[1],.06,C.t,q[0],0,.02);rod(pr,q,.05,C.o);ball(.13,C.o,...q);label(`(${h}, ${p.v*h})`,q[0]+.1,q[1]+.4,0,.26);pr=q}
+  box(7.4,.05,1,C.road,.15,0,1.9);const bus=box(.9,.45,.5,C.y,0,.08,1.9),dot=ball(.16,C.p,0,0,0);
+  G.userData.tick=t=>{const h=reduce?p.t:((t/1000)%(p.t+1.5))>p.t?p.t:(t/1000)%(p.t+1.5);bus.position.x=xs(h);dot.position.set(xs(h),ys(p.v*h),.05)}},
+ text(p){const pts=[];for(let h=1;h<=p.t;h++)pts.push(`(${h}, ${p.v*h})`);return{story:`A school bus on the highway moves at a steady <b>${p.v} km per hour</b>. Every hour we mark a point: how many hours have passed (x) and how far it has gone (y).`,
+  steps:[`Points: ${pts.join(', ')}`,`Read a point as (x, y): x first (across), then y (up). The start is (0, 0), called the origin.`,`All the points sit on one straight line, so this is a <b>linear graph</b>.`,`After ${p.t} hours: ${p.v} × ${p.t} = <b>${p.v*p.t} km</b>`,`A faster bus makes a steeper line. Try changing the speed!`,`You can also read backwards: how long to cover ${p.v*2} km? Find ${p.v*2} on the distance axis, go across to the line, then down: 2 hours.`]}},
+ quiz(){const v=pick([20,25,30,40,45,50,60]),t=ri(2,6);return{q:`A bus moves at ${v} km/h. Where is the point on its graph after ${t} hours? Give the distance (y value) in km.`,a:v*t,p:{v,t}}}},
+
+{id:'numbers',name:'Playing with numbers',where:'Morning assembly line-up',fit:4.6,ty:.5,
+ params:[{k:'n',l:'Number of students',min:1,max:60,v:26},{k:'d',l:'Students in each row',min:2,max:10,v:4}],
+ build(p){const q=Math.floor(p.n/p.d),r=p.n%p.d,rows=q+(r?1:0),sp=Math.min(.6,6/Math.max(p.d,rows)),ox=(p.d-1)*sp/2,oz=(rows-1)*sp/2;ground(6);
+  for(let i=0;i<p.n;i++){const row=Math.floor(i/p.d),c=i%p.d,full=row<q;ball(sp*.36,full?C.b:C.o,c*sp-ox,sp*.36,row*sp-oz)}
+  for(let k=0;k<q;k++)box(p.d*sp,.04,sp*.85,C.gy,0,0,k*sp-oz);label(`${p.n} = ${p.d} × ${q} + ${r}`,0,1.3,0,.5,C.y)},
+ text(p){const q=Math.floor(p.n/p.d),r=p.n%p.d,ds=String(p.n).split('').reduce((s,c)=>s+ +c,0);
+  const R={2:`Last digit is even (0, 2, 4, 6, 8). ${p.n} ends in ${p.n%10}.`,3:`Add the digits; the sum must divide by 3. ${String(p.n).split('').join(' + ')} = ${ds}.`,4:`The last two digits must divide by 4.`,5:`Last digit is 0 or 5. ${p.n} ends in ${p.n%10}.`,6:`It must pass the rules for both 2 and 3.`,7:`There is no easy rule. Just divide!`,8:`The last three digits must divide by 8.`,9:`Add the digits; the sum must divide by 9. Digit sum = ${ds}.`,10:`Last digit must be 0. ${p.n} ends in ${p.n%10}.`}[p.d];
+  return{story:`<b>${p.n}</b> students line up for morning assembly in rows of <b>${p.d}</b>. Blue students are in full rows; orange ones are left over.`,
+  steps:[`${p.n} ÷ ${p.d} = ${q} full rows, remainder <b>${r}</b>`,r?`${r} left over, so ${p.n} is <b>not</b> divisible by ${p.d}.`:`Nobody is left over, so ${p.n} <b>is</b> divisible by ${p.d}. ${p.d} is a factor of ${p.n}.`,`Rule for ${p.d}: ${R}`,`Number = divisor × quotient + remainder: ${p.n} = ${p.d} × ${q} + ${r}`,`Number magic: take any 2-digit number and add its reverse, e.g. 47 + 74 = 121. The answer always divides by 11!`]}},
+ quiz(){const n=ri(20,60),d=ri(3,9);return{q:`${n} students stand in rows of ${d}. How many are left over (remainder)?`,a:n%d,p:{n,d}}}},
+
+{id:'trig',name:'Trigonometry (bonus)',where:'Ladder against a wall',fit:5,ty:2.5,
+ params:[{k:'ang',l:'Angle with the ground, θ (°)',min:10,max:80,step:5,v:60},{k:'L',l:'Ladder length (m)',min:2,max:10,v:6}],
+ build(p){const s=.65,th=p.ang*Math.PI/180,Lw=p.L*s,hh=Lw*Math.sin(th),bb=Lw*Math.cos(th),Wx=2.5,f=Wx-bb;box(10,.06,3.6,'#a7c48a',0,0,0);box(.4,7,3.4,C.br,Wx+.2,0,0);
+  for(const z of[-.35,.35])rod([f,.06,z],[Wx,hh,z],.05,C.wd);for(let k=.45;k<Lw-.1;k+=.45){const x=f+k*Math.cos(th),y=k*Math.sin(th);rod([x,y,-.35],[x,y,.35],.035,C.wd)}
+  rod([f,.08,.9],[Wx,.08,.9],.05,C.b);rod([Wx,.08,.9],[Wx,hh,.9],.05,C.o);rod([f,.08,.9],[Wx,hh,.9],.04,C.p);
+  const arc=[];for(let a=0;a<=th;a+=.05)arc.push([f+.7*Math.cos(a),.08+.7*Math.sin(a),.9]);line(arc,C.d);
+  label(`θ = ${p.ang}°`,f+1.2,.5,1.1,.34);label(`${p.L} m`,(f+Wx)/2-.4,hh/2+.4,1.1,.36,C.p,'#fff');label(`height ${fmt(p.L*Math.sin(th))} m`,Wx-1.1,hh*.6,1.1,.32,C.o,'#fff');label(`base ${fmt(p.L*Math.cos(th))} m`,(f+Wx)/2,.35,1.5,.32,C.b,'#fff')},
+ text(p){const th=p.ang*Math.PI/180,sn=Math.sin(th),cs=Math.cos(th),h=p.L*sn,b=p.L*cs;return{story:`A fire-fighter leans a <b>${p.L} m</b> ladder against a wall at an angle of <b>${p.ang}°</b> with the ground. How high does it reach, and how far is its foot from the wall? Trigonometry answers this without climbing!`,
+  steps:[`The ladder, wall and ground make a right-angled triangle. The ladder is the longest side (hypotenuse).`,`Height = L × sin θ = ${p.L} × ${sn.toFixed(3)} = <b>${fmt(h)} m</b>`,`Base = L × cos θ = ${p.L} × ${cs.toFixed(3)} = <b>${fmt(b)} m</b>`,`tan θ = height ÷ base = ${fmt(h)} ÷ ${fmt(b)} = ${(sn/cs).toFixed(3)}`,`Remember SOH-CAH-TOA: Sin = Opposite/Hypotenuse, Cos = Adjacent/Hypotenuse, Tan = Opposite/Adjacent.`,`Check with Pythagoras: ${fmt(h)}² + ${fmt(b)}² ≈ ${p.L}² = ${p.L*p.L}`]}},
+ quiz(){const L=ri(2,10),a=pick([30,45,60]);return{q:`A ${L} m ladder makes ${a}° with the ground. How high up the wall does it reach? (metres, 2 decimal places; sin 30° = 0.5, sin 45° ≈ 0.707, sin 60° ≈ 0.866)`,a:L*Math.sin(a*Math.PI/180),tol:.02,p:{ang:a,L}}}}
+];
+const byId=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
+const state={};TOPICS.forEach(t=>{state[t.id]={};t.params.forEach(q=>state[t.id][q.k]=q.v)});
+let cur=TOPICS[0],quiz=null;
+
+/* ---------------- 3D setup ---------------- */
+const view=$('view');let th=.75,ph=1.05,rad=14,tgt=null,spin=!reduce,drag=false;
+if(T){renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;view.prepend(renderer.domElement);$('nogl').remove();
+ scene=new T.Scene();cam=new T.PerspectiveCamera(42,1,.1,300);tgt=new T.Vector3(0,1,0);
+ scene.add(new T.HemisphereLight(0xffffff,0x8899bb,.85));const sun=new T.DirectionalLight(0xffffff,.85);sun.position.set(6,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10});scene.add(sun);
+ const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(view);
+ const pts=new Map();let pd=0;const cv=renderer.domElement;
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag=true});
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)rad=Math.min(40,Math.max(3,rad*pd/d));pd=d;return}
+  th-=(e.clientX-o[0])*.008;ph=Math.min(1.56,Math.max(.03,ph-(e.clientY-o[1])*.008))});
+ const up=e=>{pts.delete(e.pointerId);pd=0;if(!pts.size)drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();rad=Math.min(40,Math.max(3,rad*(1+e.deltaY*.001)))},{passive:false});
+ const loop=t=>{requestAnimationFrame(loop);if(spin&&!drag)th+=.0018;cam.position.set(tgt.x+rad*Math.sin(ph)*Math.sin(th),tgt.y+rad*Math.cos(ph),tgt.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tgt);if(G&&G.userData.tick)G.userData.tick(t);renderer.render(scene,cam)};requestAnimationFrame(loop)}
+
+function clear(){if(G){scene.remove(G);G.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m&&!cached.has(m)){if(m.map)m.map.dispose();m.dispose()}})}G=new T.Group();scene.add(G);PAR=G}
+function setView(v){document.querySelectorAll('#vb [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ if(v==='3d'){th=.75;ph=1.05}else if(v==='front'){th=0;ph=1.5}else if(v==='side'){th=Math.PI/2;ph=1.5}else{th=0;ph=.03}
+ if(v!=='3d'){spin=false;$('spinB').setAttribute('aria-pressed','false')}}
+
+/* ---------------- UI ---------------- */
+$('chips').innerHTML=TOPICS.map(t=>`<button class="chip" data-id="${t.id}">${t.name}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)location.hash=b.dataset.id});
+function ctls(){const p=state[cur.id];$('ctls').innerHTML=cur.params.map(q=>q.opts?`<div class="ctl"><div class="lb">${q.l}</div><div class="seg" role="group" aria-label="${q.l}">${q.opts.map(o=>`<button data-k="${q.k}" data-o="${o}" aria-pressed="${p[q.k]===o}">${o}</button>`).join('')}</div></div>`
+ :`<div class="ctl"><label class="lb" for="c_${q.k}"><span>${q.l}</span><output id="o_${q.k}">${fmt(p[q.k])}</output></label><input type="range" id="c_${q.k}" data-k="${q.k}" min="${q.min}" max="${q.max}" step="${q.step||1}" value="${p[q.k]}"></div>`).join('')}
+$('ctls').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;state[cur.id][k]=+e.target.value;$('o_'+k).textContent=fmt(e.target.value);schedule()});
+$('ctls').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;state[cur.id][b.dataset.k]=b.dataset.o;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));schedule()});
+let pend=0;const schedule=()=>{if(!pend)pend=requestAnimationFrame(()=>{pend=0;draw()})};
+function draw(){const p=state[cur.id];if(T){clear();cur.build(p)}const tx=cur.text(p);$('story').innerHTML=tx.story;$('steps').innerHTML=tx.steps.map(s=>`<li>${s}</li>`).join('')}
+function newQuiz(){quiz=cur.quiz();$('qq').textContent=quiz.q;$('qa').value='';$('fb').textContent='';$('qs').hidden=!quiz.p}
+function go(id,keepAi){cur=byId[id]||TOPICS[0];document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-current',c.dataset.id===cur.id));
+ $('tt').textContent=cur.name;$('where').textContent=cur.where;ctls();draw();newQuiz();if(T){tgt.set(0,cur.ty,0);rad=cur.fit*1.95;setView('3d');spin=!reduce;$('spinB').setAttribute('aria-pressed',spin)}
+ if(!keepAi)$('ai').hidden=true;try{localStorage.setItem('mycs-topic',cur.id)}catch(e){}
+ const c=document.querySelector(`.chip[data-id="${cur.id}"]`);if(c&&c.scrollIntoView&&innerWidth<700)c.scrollIntoView({inline:'center',block:'nearest'})}
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+$('vb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)setView(b.dataset.v);else if(b.dataset.z)rad=Math.min(40,Math.max(3,rad*+b.dataset.z));else{spin=!spin;b.setAttribute('aria-pressed',spin)}});
+const check=()=>{if(!quiz)return;let s=$('qa').value.replace(/[₹,\s°a-zA-Z²³]/g,'').replace('−','-');let v=s.includes('/')?s.split('/').reduce((a,b)=>a/b):parseFloat(s);
+ if(isNaN(v)){$('fb').textContent='Type a number first.';return}const ok=Math.abs(v-quiz.a)<=(quiz.tol??.011);
+ $('fb').textContent=ok?'Correct, well done! Try a new question.':`Not quite. The answer is ${fmt(r2(quiz.a))}. Press "Show it in 3D" to see why.`};
+$('qc').onclick=check;$('qa').addEventListener('keydown',e=>{if(e.key==='Enter')check()});$('qn').onclick=newQuiz;
+$('qs').onclick=()=>{if(!quiz||!quiz.p)return;Object.assign(state[cur.id],quiz.p);ctls();draw();$('view').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})};
+
+/* ---------------- Ask any problem (Claude) ---------------- */
+let sample=null;
+(async()=>{for(let i=0;i<40&&!window.claude;i++)await new Promise(r=>setTimeout(r,100));try{if(window.claude&&claude.use)sample=await claude.use('sample')}catch(e){}if(sample)$('askF').hidden=false})();
+$('aiX').onclick=()=>{$('ai').hidden=true};
+$('askF').addEventListener('submit',async e=>{e.preventDefault();const q=$('askI').value.trim();if(!q||!sample)return;
+ $('askB').disabled=true;$('ai').hidden=false;$('aiQ').textContent=q;$('aiStatus').textContent='Thinking…';$('aiPic').textContent='';$('aiSteps').innerHTML='';$('aiAns').textContent='';
+ const spec=TOPICS.map(t=>`- ${t.id} (${t.name}, ${t.where}): `+t.params.map(x=>x.opts?`${x.k} one of [${x.opts.join(' | ')}]`:`${x.k} = ${x.l}, number ${x.min}..${x.max}`).join('; ')).join('\n');
+ const prompt=`You are a kind maths teacher for a Class 8 CBSE student in India. Use very simple English: short sentences and everyday words. Use Indian real-life examples (rupees, market, cricket, trains, school).
+Solve the student's problem step by step. Then choose the ONE 3D scene below that best pictures the problem, and set its values. Values must stay inside the ranges; if the problem's numbers do not fit, choose the closest values.
+Scenes:
+${spec}
+Reply with JSON only, no other text, in this form:
+{"topic":"scene id","params":{"key":value},"picture":"2 or 3 sentences that turn this problem into a real-life picture","steps":["short step","short step"],"answer":"the final answer in one line"}
+Use at most 7 steps. Plain text only, no LaTeX; write powers like x^2 or x².
+Student's problem: ${q}`;
+ try{const r=await sample(prompt,{modelTier:'default',onText:({text})=>{$('aiStatus').textContent=text.startsWith('Thinking')?'Thinking…':'Writing the steps…'}});
+  const m=(r.text||'').match(/\{[\s\S]*\}/);const j=JSON.parse(m?m[0]:'');const t=byId[j.topic];
+  if(t&&j.params&&typeof j.params==='object'){for(const pq of t.params){const v=j.params[pq.k];if(v==null)continue;if(pq.opts){const o=pq.opts.find(o=>o.toLowerCase()===String(v).toLowerCase())||pq.opts.find(o=>o.toLowerCase().startsWith(String(v).toLowerCase().slice(0,4)));if(o)state[t.id][pq.k]=o}else{const n=+v;if(!isNaN(n)){const st=pq.step||1;state[t.id][pq.k]=Math.min(pq.max,Math.max(pq.min,Math.round(n/st)*st))}}}
+   if(location.hash.slice(1)===t.id)go(t.id,true);else{history.replaceState(null,'','#'+t.id);go(t.id,true)}}
+  $('aiStatus').textContent=t?`Picture: ${t.name} (${t.where}). Turn the model on the left.`:'';
+  $('aiPic').textContent=String(j.picture||'');$('aiSteps').innerHTML='';(Array.isArray(j.steps)?j.steps:[]).slice(0,9).forEach(s=>{const li=document.createElement('li');li.textContent=String(s);$('aiSteps').append(li)});
+  $('aiAns').textContent=j.answer?'Answer: '+String(j.answer):'';$('ai').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}
+ catch(err){if(err&&err.code==='not_granted'){$('askF').hidden=true;$('ai').hidden=true}else $('aiStatus').textContent=err&&err.code==='rate_limited'?'Too many questions just now. Wait a minute and try again.':'Sorry, I could not read that. Try writing the problem a little differently.'}
+ finally{$('askB').disabled=false}});
+
+/* theme changes recolour the ground */
+new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>draw());
+
+let start=location.hash.slice(1);if(!byId[start]){try{start=localStorage.getItem('mycs-topic')}catch(e){}}
+go(byId[start]?start:'rational');
+if(document.fonts)document.fonts.ready.then(()=>draw());
+}
+</script>
+</body>
+</html>
