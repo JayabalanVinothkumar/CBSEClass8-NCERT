@@ -504,7 +504,7 @@ let pend=0;const schedule=()=>{if(!pend)pend=requestAnimationFrame(()=>{pend=0;d
 function draw(){const p=state[cur.id];if(p.eq!==undefined&&ctlsEq!==p.eq)ctls();if(T){clear();cur.build(p)}const tx=cur.text(p);$('story').innerHTML=tx.story;$('steps').innerHTML=tx.steps.map(s=>`<li>${s}</li>`).join('')}
 function newQuiz(){quiz=cur.quiz();$('qq').textContent=quiz.q;$('qa').value='';$('fb').textContent='';$('qs').hidden=!quiz.p}
 function go(id,keepAi){cur=byId[id]||TOPICS[0];document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-current',c.dataset.id===cur.id));
- $('tt').textContent=cur.name;$('where').textContent=cur.where;ctls();draw();newQuiz();if(T){tgt.set(0,cur.ty,0);rad=cur.fit*1.95;setView('3d');spin=!reduce;$('spinB').setAttribute('aria-pressed',spin)}
+ $('tt').textContent=cur.name;$('where').textContent=cur.where;ctls();draw();newQuiz();if(T){tgt.set(0,cur.ty,0);rad=cur.fit*1.95*(innerWidth<600?1.6:1);setView('3d');spin=!reduce;$('spinB').setAttribute('aria-pressed',spin)}
  if(!keepAi)$('ai').hidden=true;try{localStorage.setItem('mycs-topic',cur.id)}catch(e){}
  const c=document.querySelector(`.chip[data-id="${cur.id}"]`);if(c&&c.scrollIntoView&&innerWidth<700)c.scrollIntoView({inline:'center',block:'nearest'})}
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
