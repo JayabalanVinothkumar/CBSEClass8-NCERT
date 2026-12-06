@@ -42,7 +42,7 @@ button{cursor:pointer}
 <header class="top"><div class="row">
   <div><h1>Maths You <span>Can See</span></h1>
   <p>Class 8 · CBSE / NCERT. Pick a chapter, turn the 3D model with your finger, move the sliders and watch the maths happen in real life.</p></div>
-  <form id="askF" hidden><input id="askI" placeholder="Stuck? Type any problem, e.g. 3x + 7 = 22" aria-label="Type any maths problem"><button class="btn" id="askB">Show me</button></form>
+  
 </div></header>
 
 <style>
@@ -103,15 +103,40 @@ ol.steps li::marker{font-weight:800;color:var(--tang)}
 .ai .q{font-weight:800;margin:0 0 6px}
 .ai .ans{margin:10px 0 0;font-weight:800;font-size:18px}
 .small{font-size:13px;color:var(--mute);margin:8px 0 0}
+.lab{display:grid;gap:10px}
+.lab h3{font-size:22px}
+.lab input#labI,.puz input{flex:1 1 200px;height:48px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
+.lab .btn,.puz .btn{height:48px}
+#labPL{height:44px;display:inline-flex;align-items:center;border-radius:12px;padding:0 16px;font-weight:800;cursor:pointer}
+.puz{border-top:1px solid var(--line);padding:12px 0 2px}
+.puz .btn{height:44px}
+.puz p{margin:0 0 8px}
+.ai h3{font-size:22px;margin:14px 0 6px}
+#aiAns{font-size:20px;font-weight:800;margin:6px 0 0}
+
 </style>
 <aside class="panel" aria-live="polite">
-  <div class="card ai" id="ai" hidden>
-    <span class="tag">Your problem</span>
-    <p class="q" id="aiQ"></p><p id="aiStatus" class="small"></p>
-    <p id="aiPic"></p><ol class="steps" id="aiSteps"></ol><p class="ans" id="aiAns"></p>
-    <div class="qrow"><button class="btn alt" id="aiX">Close</button></div>
-    <p class="small">Explained by Claude. If something looks wrong, ask your teacher.</p>
-  </div>
+  <div class="card lab">
+  <span class="tag">Equation lab</span>
+  <h3>Type it or take a photo</h3>
+  <form id="labF" class="qrow"><input id="labI" placeholder="e.g. 3x + 2 = 14 or 2(x + 4) = 30" aria-label="Type an equation"><button class="btn" id="labB" type="submit">Explain</button></form>
+  <div class="qrow"><label id="labPL" class="btn alt" for="labP" tabindex="0">Take or upload a photo</label><input type="file" id="labP" accept="image/*" capture="environment" hidden></div>
+  <p class="small" id="labMsg" aria-live="polite"></p>
+</div>
+<div class="card ai" id="ai" hidden>
+  <span class="tag">Your equation</span>
+  <p class="q" id="aiQ"></p>
+  <p class="ans" id="aiAns"></p>
+  <p class="small" id="aiStatus"></p>
+  <h3>Step by step</h3>
+  <ol class="steps" id="aiSteps"></ol>
+  <h3>Real-life case</h3>
+  <p class="story" id="aiCase"></p>
+  <h3>Puzzles to try</h3>
+  <div id="aiPuz"></div>
+  <div class="qrow"><button class="btn alt" id="aiX">Close</button></div>
+  <p class="small">The answer is worked out by the app's own solver. The real-life case and puzzles are written by Claude.</p>
+</div>
   <div class="card"><span class="tag" id="where"></span><h2 id="tt"></h2><p class="story" id="story"></p><div id="ctls"></div></div>
   <div class="card"><h3>What is happening</h3><ol class="steps" id="steps"></ol></div>
   <div class="card quiz"><h3>Your turn</h3><p id="qq" style="margin:0"></p>
@@ -491,30 +516,110 @@ const check=()=>{if(!quiz)return;let s=$('qa').value.replace(/[₹,\s°a-zA-Z²�
 $('qc').onclick=check;$('qa').addEventListener('keydown',e=>{if(e.key==='Enter')check()});$('qn').onclick=newQuiz;
 $('qs').onclick=()=>{if(!quiz||!quiz.p)return;Object.assign(state[cur.id],quiz.p);ctls();draw();$('view').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})};
 
-/* ---------------- Ask any problem (Claude) ---------------- */
+/* ---------------- Equation lab ---------------- */
 let sample=null;
-(async()=>{for(let i=0;i<40&&!window.claude;i++)await new Promise(r=>setTimeout(r,100));try{if(window.claude&&claude.use)sample=await claude.use('sample')}catch(e){}if(sample)$('askF').hidden=false})();
+(async()=>{for(let i=0;i<40&&!window.claude;i++)await new Promise(r=>setTimeout(r,100));try{if(window.claude&&claude.use)sample=await claude.use('sample')}catch(e){}})();
 $('aiX').onclick=()=>{$('ai').hidden=true};
-$('askF').addEventListener('submit',async e=>{e.preventDefault();const q=$('askI').value.trim();if(!q||!sample)return;
- $('askB').disabled=true;$('ai').hidden=false;$('aiQ').textContent=q;$('aiStatus').textContent='Thinking…';$('aiPic').textContent='';$('aiSteps').innerHTML='';$('aiAns').textContent='';
- const spec=TOPICS.map(t=>`- ${t.id} (${t.name}, ${t.where}): `+t.params.map(x=>x.opts?`${x.k} one of [${x.opts.join(' | ')}]`:`${x.k} = ${x.l}, number ${x.min}..${x.max}`).join('; ')).join('\n');
- const prompt=`You are a kind maths teacher for a Class 8 CBSE student in India. Use very simple English: short sentences and everyday words. Use Indian real-life examples (rupees, market, cricket, trains, school).
-Solve the student's problem step by step. Then choose the ONE 3D scene below that best pictures the problem, and set its values. Values must stay inside the ranges; if the problem's numbers do not fit, choose the closest values.
-Scenes:
-${spec}
-Reply with JSON only, no other text, in this form:
-{"topic":"scene id","params":{"key":value},"picture":"2 or 3 sentences that turn this problem into a real-life picture","steps":["short step","short step"],"answer":"the final answer in one line"}
-Use at most 7 steps. Plain text only, no LaTeX; write powers like x^2 or x².
-Student's problem: ${q}`;
- try{const r=await sample(prompt,{modelTier:'default',onText:({text})=>{$('aiStatus').textContent=text.startsWith('Thinking')?'Thinking…':'Writing the steps…'}});
-  const m=(r.text||'').match(/\{[\s\S]*\}/);const j=JSON.parse(m?m[0]:'');const t=byId[j.topic];
-  if(t&&j.params&&typeof j.params==='object'){for(const pq of t.params){const v=j.params[pq.k];if(v==null)continue;if(pq.opts){const o=pq.opts.find(o=>o.toLowerCase()===String(v).toLowerCase())||pq.opts.find(o=>o.toLowerCase().startsWith(String(v).toLowerCase().slice(0,4)));if(o)state[t.id][pq.k]=o}else{const n=+v;if(!isNaN(n)){const st=pq.step||1;state[t.id][pq.k]=Math.min(pq.max,Math.max(pq.min,Math.round(n/st)*st))}}}
-   if(location.hash.slice(1)===t.id)go(t.id,true);else{history.replaceState(null,'','#'+t.id);go(t.id,true)}}
-  $('aiStatus').textContent=t?`Picture: ${t.name} (${t.where}). Turn the model on the left.`:'';
-  $('aiPic').textContent=String(j.picture||'');$('aiSteps').innerHTML='';(Array.isArray(j.steps)?j.steps:[]).slice(0,9).forEach(s=>{const li=document.createElement('li');li.textContent=String(s);$('aiSteps').append(li)});
-  $('aiAns').textContent=j.answer?'Answer: '+String(j.answer):'';$('ai').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})}
- catch(err){if(err&&err.code==='not_granted'){$('askF').hidden=true;$('ai').hidden=true}else $('aiStatus').textContent=err&&err.code==='rate_limited'?'Too many questions just now. Wait a minute and try again.':'Sorry, I could not read that. Try writing the problem a little differently.'}
- finally{$('askB').disabled=false}});
+const msg=t=>{$('labMsg').textContent=t};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parseLin(src){
+ const s=String(src).replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/X/g,'x').replace(/\s+/g,'');
+ const t=[];let i=0;
+ while(i<s.length){const ch=s[i];
+  if(/[0-9.]/.test(ch)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const n=parseFloat(s.slice(i,j));if(isNaN(n))throw new Error('num');t.push({n});i=j}
+  else if(ch==='x'){t.push({x:1});i++}
+  else if('+-*/()='.includes(ch)){t.push({o:ch});i++}
+  else throw new Error('char');}
+ let p=0;const peek=()=>t[p],eat=()=>t[p++];
+ const op=(k,o)=>!!k&&k.o===o;
+ const startsF=k=>!!k&&(k.n!==undefined||!!k.x||op(k,'('));
+ const mul=(a,b)=>{if(a.c&&b.c)throw new Error('nonlinear');return{c:a.c*b.k+b.c*a.k,k:a.k*b.k}};
+ const dv=(a,b)=>{if(b.c||!b.k)throw new Error('div');return{c:a.c/b.k,k:a.k/b.k}};
+ function factor(){const k=peek();if(!k)throw new Error('end');
+  if(op(k,'-')){eat();const f=factor();return{c:-f.c,k:-f.k}}
+  if(op(k,'+')){eat();return factor()}
+  if(k.n!==undefined){eat();return{c:0,k:k.n}}
+  if(k.x){eat();return{c:1,k:0}}
+  if(op(k,'(')){eat();const v=expr();if(!op(eat(),')'))throw new Error(')');return v}
+  throw new Error('tok')}
+ function term(){let v=factor();
+  while(peek()&&(op(peek(),'*')||op(peek(),'/')||startsF(peek()))){
+   if(op(peek(),'*')){eat();v=mul(v,factor())}
+   else if(op(peek(),'/')){eat();v=dv(v,factor())}
+   else v=mul(v,factor())}
+  return v}
+ function expr(){let v=term();while(peek()&&(op(peek(),'+')||op(peek(),'-'))){const o=eat().o;const f=term();v={c:v.c+(o==='+'?f.c:-f.c),k:v.k+(o==='+'?f.k:-f.k)}}return v}
+ const L=expr();if(!op(eat(),'='))throw new Error('=');const R=expr();if(p<t.length)throw new Error('extra');
+ return{L,R}}
+function solveEq(src){const{L,R}=parseLin(src);const A=L.c-R.c,B=R.k-L.k;return{L,R,A,B,x:A?B/A:null}}
+const clampI=(v,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(v)));
+function sceneFor(L,R){
+ if(R.c===0&&L.c!==0)return{eq:'Sabzi balance',a:clampI(L.c,1,9),b:clampI(L.k,0,12),d:clampI(R.k,0,60)};
+ if(L.c===0&&R.c!==0)return{eq:'Sabzi balance',a:clampI(R.c,1,9),b:clampI(R.k,0,12),d:clampI(L.k,0,60)};
+ return{eq:'Both pans',a:clampI(L.c,1,9),b:clampI(L.k,0,12),c:clampI(R.c,0,9),d:clampI(R.k,0,60)}}
+function localSteps(src,S){const{L,R,A,B,x}=S;const st=[`Write the equation: ${esc(src)}`];
+ if(A===0){st.push(`The x terms cancel out, leaving ${fmt(L.k)} = ${fmt(R.k)}.`);st.push(L.k===R.k?'This is always true, so every value of x works.':'This is never true, so there is no solution.');return st}
+ if(R.c)st.push(`Move the x terms to the left: subtract ${fmt(R.c)}x from both sides, giving ${fmt(A)}x + ${fmt(L.k)} = ${fmt(R.k)}`);
+ st.push(`Move the numbers to the right: subtract ${fmt(L.k)} from both sides, giving ${fmt(A)}x = ${fmt(B)}`);
+ st.push(`Divide both sides by ${fmt(A)}: x = ${fmt(B)} ÷ ${fmt(A)} = <b>${fmt(x)}</b>`);
+ const lv=L.c*x+L.k,rv=R.c*x+R.k;
+ st.push(`Check: left side = ${fmt(lv)} and right side = ${fmt(rv)}. ${Math.abs(lv-rv)<1e-9?'They match, so x is correct!':'Not equal, so recheck the steps.'}`);
+ return st}
+function renderPuz(list){const box=$('aiPuz');box.textContent='';
+ list.slice(0,3).forEach((pz,i)=>{
+  const d=document.createElement('div');d.className='puz';
+  const p=document.createElement('p');p.innerHTML='<b>Puzzle '+(i+1)+'.</b> ';p.append(String(pz.q||''));
+  const row=document.createElement('div');row.className='qrow';
+  const inp=document.createElement('input');inp.placeholder='Your answer';inp.setAttribute('aria-label','Answer to puzzle '+(i+1));
+  const ck=document.createElement('button');ck.className='btn';ck.textContent='Check';
+  const hn=document.createElement('button');hn.className='btn alt';hn.textContent='Hint';
+  const an=document.createElement('button');an.className='btn alt';an.textContent='Answer';
+  const out=document.createElement('p');out.className='small';out.style.fontWeight='800';
+  row.append(inp,ck,hn,an);d.append(p,row,out);box.append(d);
+  const ans=String(pz.a||'').trim().toLowerCase().replace(/\s+/g,'');
+  const check=()=>{const g=inp.value.trim().toLowerCase().replace(/\s+/g,'');if(!g){out.textContent='Type an answer first.';return}
+   const gv=parseFloat(g),av=parseFloat(ans);const ok=g===ans||(!isNaN(gv)&&!isNaN(av)&&Math.abs(gv-av)<1e-6);
+   out.textContent=ok?'Correct! Well done.':'Not yet. Try again, or press Hint.'};
+  ck.onclick=check;inp.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+  hn.onclick=()=>{out.textContent='Hint: '+String(pz.hint||'')};
+  an.onclick=()=>{out.textContent='Answer: '+String(pz.a||'')};
+ })}
+async function runLab(src){
+ msg('');let S;
+ try{S=solveEq(src)}catch(err){msg('I could not read that. Use x as the variable, for example 3x + 2 = 14.');return}
+ if(S.x===null){msg(S.A===0?(S.B===0?'Every value of x works here, because both sides are always equal.':'No value of x can solve this equation.'):'');return}
+ const sc=sceneFor(S.L,S.R);Object.assign(state.linear,sc);
+ history.replaceState(null,'','#linear');go('linear',true);
+ $('ai').hidden=false;$('aiQ').textContent=src;$('aiAns').textContent='Answer: x = '+fmt(S.x);
+ $('aiSteps').innerHTML=localSteps(src,S).map(s=>`<li>${s}</li>`).join('');
+ $('aiCase').textContent='';$('aiPuz').textContent='';
+ $('aiStatus').textContent=sc.eq+' picture on the left. Turn it in 3D.';
+ $('ai').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+ if(!sample){$('aiStatus').textContent+=' Use the Claude version to get a real-life case and puzzles.';return}
+ $('aiStatus').textContent+=' Writing a real-life case and puzzles…';
+ const prompt=`You are a kind maths teacher for a Class 8 CBSE student in India. Use very simple English, short sentences and everyday Indian examples.
+The equation is: ${src}
+Its answer is x = ${fmt(S.x)}.
+Reply with JSON only, in this form:
+{"real_case":"4 to 6 short sentences: a real-life Indian situation (for example a shop, the sabzi market, cricket, school, a train trip or Diwali) that this equation describes. Say what x means. Then in 2 sentences describe what the 3D picture would show.","puzzles":[{"q":"...","a":"...","hint":"..."},{"q":"...","a":"...","hint":"..."},{"q":"...","a":"...","hint":"..."}]}
+The 3 puzzles must be: (1) a mystery-number puzzle, (2) make your own equation with the same answer, (3) find the mistake in a worked step. Each answer is short: a number or one word. Plain text only, no LaTeX; write powers as x^2.`;
+ try{const r=await sample(prompt,{modelTier:'default'});const j=JSON.parse(r.text.match(/\{[\s\S]*\}/)[0]);
+  $('aiCase').textContent=String(j.real_case||'');renderPuz(Array.isArray(j.puzzles)?j.puzzles:[]);
+  $('aiStatus').textContent=sc.eq+' picture on the left. Turn it in 3D.'}
+ catch(err){$('aiStatus').textContent=err&&err.code==='rate_limited'?'Too many requests. Wait a minute and try again.':'I could not write the real-life case this time. Try again.'}
+}
+$('labF').addEventListener('submit',e=>{e.preventDefault();const src=$('labI').value.trim();if(!src){msg('Type an equation first, for example 3x + 2 = 14.');return}runLab(src)});
+$('labPL').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('labP').click()}});
+$('labP').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!sample){msg('Photos can be read only in the Claude version. Please type the equation.');return}
+ let lim={};try{lim=await sample.limits()}catch(err){}
+ if(!lim.images){msg('This version cannot read photos. Please type the equation.');return}
+ msg('Reading the photo…');
+ try{const r=await sample('Read the maths equation in this photo. Reply with JSON only, in the form {"equation": "..."}, written in plain text: x as the variable, * or nothing for multiplication, / for division, brackets as written. Use null if there is no equation.',{images:[f],modelTier:'default'});
+  const m=r.text.match(/\{[\s\S]*\}/);const j=m?JSON.parse(m[0]):{};
+  if(!j.equation){msg('I could not find an equation in the photo. Try a clearer photo, or type it.');return}
+  $('labI').value=String(j.equation);msg('Read: '+String(j.equation));runLab(String(j.equation))}
+ catch(err){msg('Could not read the photo. Please type the equation.')}});
 
 /* theme changes recolour the ground */
 new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
